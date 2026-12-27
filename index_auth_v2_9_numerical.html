@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EngiReady | منصة التأهيل الهندسي الميداني</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --header-bg: rgba(17, 24, 39, 0.95);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --header-bg: rgba(255, 255, 255, 0.95);
+    }
+
+    [data-theme="reading"] {
+      --bg: #f4ecd8;
+      --surface: #fbf6ea;
+      --surface-2: #ece1c6;
+      --border: #d4c49c;
+      --text: #2c2416;
+      --muted: #6b5b41;
+      --accent: #9a5b13;
+      --accent-dark: #7c470b;
+      --success: #2f7a44;
+      --danger: #b42318;
+      --header-bg: rgba(251, 246, 234, 0.95);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; transition: background 0.25s, color 0.25s; }
+    [data-theme="reading"] body { line-height: 1.8; }
+
+    header {
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+      padding: 0.9rem 1.25rem;
+      backdrop-filter: blur(8px);
+    }
+    .header-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.85rem; }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff; font-weight: 800; padding: 0.4rem 0.7rem; border-radius: 8px; font-size: 1rem;
+    }
+    .brand h1 { font-size: 1.25rem; letter-spacing: 0.5px; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+    .icon-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 0.42rem 0.72rem; border-radius: 8px; cursor: pointer; font-size: 0.84rem;
+      display: inline-flex; align-items: center; gap: 0.35rem; transition: 0.2s; font-weight: 600;
+    }
+    .icon-btn:hover, .icon-btn.active { border-color: var(--accent); color: var(--accent); }
+
+    .er-visits-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 0.38rem 0.75rem;
+      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.82rem; font-weight: 600;
+    }
+    .er-visits-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+
+    nav { display: flex; flex-wrap: wrap; gap: 0.45rem; width: 100%; margin-top: 0.2rem; }
+    nav button {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 0.42rem 0.85rem; border-radius: 8px; cursor: pointer; font-size: 0.88rem; transition: 0.2s;
+    }
+    nav button.active, nav button:hover { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+
+    main { max-width: 1120px; width: 100%; margin: 1.5rem auto; padding: 0 1.25rem; flex: 1; }
+    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { margin-bottom: 1.25rem; }
+    .section-header h2 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+    .section-header p { color: var(--muted); font-size: 0.92rem; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .search-input, .select-input {
+      padding: 0.7rem 1rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.95rem;
+    }
+    .search-input { flex: 1; min-width: 240px; }
+    .search-input:focus, .select-input:focus { outline: none; border-color: var(--accent); }
+    .lang-toggles { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.85rem; }
+    .lang-chip {
+      padding: 0.35rem 0.7rem; border-radius: 20px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.8rem; cursor: pointer; transition: 0.15s;
+    }
+    .lang-chip.active { background: var(--surface-2); color: var(--accent); border-color: var(--accent); }
+    .lang-chip.ui-active { box-shadow: 0 0 0 1px var(--accent); font-weight: 700; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.15rem;
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; gap: 0.5rem; }
+    .term-title { font-size: 1.08rem; font-weight: 700; color: var(--accent); }
+    .term-unit-wrap { display: flex; align-items: center; gap: 0.35rem; }
+    .term-unit { background: var(--surface-2); color: var(--text); padding: 0.2rem 0.55rem; border-radius: 6px; font-size: 0.8rem; direction: ltr; white-space: nowrap; }
+    .share-term-btn, .audio-term-btn {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 6px; height: 28px; min-width: 28px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: 0.2s; font-size: 0.85rem;
+    }
+    .share-term-btn:hover, .audio-term-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .term-media {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.5rem; text-align: center; overflow: hidden;
+    }
+    .term-media img { max-width: 100%; max-height: 150px; border-radius: 6px; object-fit: contain; }
+    .lang-row { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.9rem; padding: 0.2rem 0; border-bottom: 1px dashed rgba(148,163,184,0.3); }
+    .lang-row:last-child { border-bottom: none; }
+    .lang-label { color: var(--muted); font-size: 0.8rem; min-width: 68px; }
+    .lang-val { font-weight: 500; text-align: left; direction: ltr; flex: 1; }
+    .field-sentence {
+      background: var(--surface-2); padding: 0.65rem 0.8rem; border-radius: 8px;
+      font-size: 0.85rem; color: var(--text); border-inline-start: 3px solid var(--accent);
+    }
+    .btn {
+      background: var(--accent); color: #fff; border: none; padding: 0.6rem 1.1rem;
+      border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; transition: 0.2s;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn-outline:hover { background: var(--surface-2); }
+
+    .er-formula-eq {
+      direction: ltr; text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.05rem; font-weight: 700; padding: 0.85rem; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.7); border: 1px dashed rgba(148, 163, 184, 0.35);
+      color: #e2e8f0; overflow-x: auto;
+    }
+    [data-theme="light"] .er-formula-eq, [data-theme="reading"] .er-formula-eq {
+      background: var(--surface-2); color: var(--text);
+    }
+    .er-formula-vars { padding-right: 1.15rem; font-size: 0.86rem; color: var(--muted); line-height: 1.65; }
+
+    .er-history-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem;
+    }
+    .er-reading-progress-wrap {
+      position: sticky; top: 82px; z-index: 10; height: 4px;
+      background: rgba(148, 163, 184, 0.2); border-radius: 999px; overflow: hidden; margin-bottom: 1.25rem;
+    }
+    .er-reading-progress { width: 0%; height: 100%; background: var(--accent); transition: width 0.12s linear; }
+    .er-history-toc { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 1.25rem; }
+    .er-history-toc a {
+      text-decoration: none; font-size: 0.84rem; color: var(--text);
+      background: var(--surface-2); border: 1px solid var(--border); padding: 0.4rem 0.75rem; border-radius: 8px;
+    }
+    .er-history-toc a:hover { border-color: var(--accent); color: var(--accent); }
+    .er-history-timeline {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem;
+    }
+    .er-tl-item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.2rem;
+    }
+    .er-tl-item strong { color: var(--accent); font-size: 0.92rem; }
+    .er-tl-item span { font-size: 0.84rem; color: var(--muted); }
+    .er-history-article { max-width: 78ch; line-height: 1.85; font-size: 0.98rem; }
+    .er-history-article h3 { margin: 1.35rem 0 0.5rem; font-size: 1.15rem; color: var(--accent); }
+    .er-history-article p { margin-bottom: 0.75rem; }
+    .er-history-article blockquote {
+      margin: 1rem 0; padding: 0.85rem 1rem; border-inline-start: 3px solid var(--accent);
+      background: var(--surface-2); border-radius: 8px; font-weight: 600;
+    }
+    .er-history-article ul { padding-inline-start: 1.25rem; margin-bottom: 1rem; }
+
+    .scenario-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; }
+    .scenario-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .scenario-chip {
+      padding: 0.4rem 0.9rem; border-radius: 20px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); font-size: 0.85rem; cursor: pointer; transition: 0.2s;
+    }
+    .scenario-chip.active, .scenario-chip:hover {
+      border-color: var(--accent); color: var(--accent); background: var(--surface); font-weight: 600;
+    }
+    .scenario-meta {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+      margin-bottom: 0.75rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border);
+    }
+    .svg-wrap { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin: 1rem 0; text-align: center; overflow-x: auto; }
+    .options-list { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+    .opt-btn {
+      text-align: start; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 0.8rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.92rem; transition: 0.2s;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.correct { border-color: var(--success); background: rgba(34,197,94,0.15); }
+    .opt-btn.wrong { border-color: var(--danger); background: rgba(239,68,68,0.15); }
+    .feedback { margin-top: 1rem; padding: 0.85rem; border-radius: 8px; font-size: 0.9rem; display: none; }
+
+    .quiz-summary {
+      display: none; flex-wrap: wrap; gap: 0.75rem; align-items: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.9rem 1rem; margin-bottom: 1rem; font-size: 0.92rem;
+    }
+    .summary-pill { padding: 0.25rem 0.7rem; border-radius: 20px; font-weight: 700; }
+    .summary-ok { background: rgba(34,197,94,0.15); color: var(--success); border: 1px solid var(--success); }
+    .summary-bad { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid var(--danger); }
+    .summary-skip { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .quiz-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; transition: 0.2s; }
+    .quiz-item.is-correct { border-color: var(--success); background: rgba(34,197,94,0.08); }
+    .quiz-item.is-wrong { border-color: var(--danger); background: rgba(239,68,68,0.08); }
+    .quiz-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.6rem; }
+    .quiz-item h4 { font-size: 1rem; flex: 1; }
+    .q-badge {
+      display: none; font-size: 0.8rem; font-weight: 700; padding: 0.2rem 0.65rem;
+      border-radius: 999px; white-space: nowrap;
+    }
+    .q-badge.ok { display: inline-block; color: var(--success); background: rgba(34,197,94,0.16); border: 1px solid var(--success); }
+    .q-badge.bad { display: inline-block; color: var(--danger); background: rgba(239,68,68,0.16); border: 1px solid var(--danger); }
+
+    .quiz-item label {
+      display: block; padding: 0.45rem 0.65rem; border-radius: 6px; cursor: pointer;
+      font-size: 0.92rem; border: 1px solid transparent; margin-bottom: 0.25rem; transition: 0.15s;
+    }
+    .quiz-item label:hover { background: var(--surface-2); }
+    .quiz-item label.opt-correct { background: rgba(34,197,94,0.18); border-color: var(--success); font-weight: 600; }
+    .quiz-item label.opt-wrong { background: rgba(239,68,68,0.18); border-color: var(--danger); font-weight: 600; }
+    .quiz-note { display: none; margin-top: 0.45rem; font-size: 0.84rem; color: var(--success); font-weight: 600; }
+
+    .cert-area { display: none; margin-top: 1.5rem; background: var(--surface); border: 1px solid var(--success); border-radius: 12px; padding: 1.25rem; text-align: center; }
+    canvas#certCanvas { max-width: 100%; height: auto; border-radius: 8px; margin: 1rem 0; border: 1px solid var(--border); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      max-width: 440px; width: 100%; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.9rem;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; }
+    .modal-preview {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.75rem; font-size: 0.86rem; white-space: pre-wrap; max-height: 150px; overflow-y: auto;
+    }
+    .share-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }
+    .share-link-btn {
+      text-decoration: none; text-align: center; padding: 0.55rem 0.75rem; border-radius: 8px;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .share-link-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .toast {
+      position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #fff; padding: 0.6rem 1.2rem; border-radius: 999px;
+      font-size: 0.88rem; font-weight: 700; z-index: 200; opacity: 0; pointer-events: none; transition: 0.25s;
+    }
+    .toast.show { opacity: 1; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 1.25rem; text-align: center;
+      font-size: 0.85rem; color: var(--muted); background: var(--surface); margin-top: 2rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  
+    /* --- بوابة تسجيل الدخول (الصفحة الأولى) --- */
+    body.auth-locked { overflow: hidden; }
+    body.auth-locked header,
+    body.auth-locked main,
+    body.auth-locked footer {
+      filter: blur(8px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(2, 132, 199, 0.18), transparent 45%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .auth-gate.hidden { display: none; }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.6rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .auth-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+    }
+    .auth-brand { display: flex; align-items: center; gap: 0.65rem; }
+    .auth-brand h2 { font-size: 1.2rem; color: var(--text); margin: 0; }
+    .auth-brand p { font-size: 0.78rem; color: var(--muted); margin: 0; }
+
+    .auth-lang-select {
+      padding: 0.35rem 0.55rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .auth-tabs { display: flex; gap: 0.45rem; }
+    .auth-tab {
+      flex: 1; padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); cursor: pointer; font-size: 0.88rem; font-weight: 600; transition: 0.2s;
+    }
+    .auth-tab.active { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+
+    .auth-field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.65rem; }
+    .auth-field label { font-size: 0.83rem; color: var(--muted); font-weight: 600; }
+    .auth-field input {
+      padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.94rem;
+    }
+    .auth-field input:focus { outline: none; border-color: var(--accent); }
+    .auth-note {
+      font-size: 0.78rem; color: var(--muted); background: var(--surface-2);
+      border-inline-start: 3px solid var(--accent); padding: 0.5rem 0.75rem; border-radius: 6px;
+      line-height: 1.5;
+    }
+    .auth-msg { font-size: 0.84rem; font-weight: 600; min-height: 1.2em; margin-bottom: 0.25rem; }
+    .auth-profile-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.9rem; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body class="auth-locked">
+
+  <!-- بوابة تسجيل الدخول (الصفحة الأولى) -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="auth-card-head">
+        <div class="auth-brand">
+          <div class="brand-badge">ER</div>
+          <div>
+            <h2>EngiReady</h2>
+            <p id="gateBrandSub">هندسة نقل وتوزيع المحروقات</p>
+          </div>
+        </div>
+        <select class="auth-lang-select" id="gateLangSelect" aria-label="Language">
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="ru">Русский</option>
+          <option value="zh">中文</option>
+        </select>
+      </div>
+
+      <p id="gateWelcome" style="font-size:0.9rem;color:var(--muted);">سجّل دخولك أو أنشئ حساباً للدخول إلى المنصة والاطلاع على القاموس والمواقف الميدانية والاختبار.</p>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="authTabLogin">دخول</button>
+        <button type="button" class="auth-tab" id="authTabRegister">إنشاء حساب</button>
+      </div>
+
+      <form id="authForm" novalidate>
+        <div class="auth-field" id="authNameWrap" style="display:none;">
+          <label for="authName" id="lblAuthName">الاسم الكامل</label>
+          <input type="text" id="authName" autocomplete="name" />
+        </div>
+        <div class="auth-field">
+          <label for="authEmail" id="lblAuthEmail">البريد الإلكتروني</label>
+          <input type="email" id="authEmail" autocomplete="email" dir="ltr" />
+        </div>
+        <div class="auth-field">
+          <label for="authPass" id="lblAuthPass">كلمة المرور (تجريبية)</label>
+          <input type="password" id="authPass" autocomplete="current-password" dir="ltr" />
+        </div>
+        <div class="auth-msg" id="authMsg"></div>
+        <button type="submit" class="btn" id="authSubmitBtn" style="width:100%;">دخول إلى المنصة</button>
+      </form>
+
+      <p class="auth-note" id="authDemoNote">وضع محلي تجريبي: تُحفظ الحسابات في المتصفح فقط (localStorage) — لا تستخدم كلمة مرور حقيقية.</p>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">ER</div>
+        <div>
+          <h1>EngiReady</h1>
+          <p id="brandSub">هندسة نقل وتوزيع المحروقات</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="er-visits-badge" title="إجمالي الزيارات">
+          <span class="er-visits-dot"></span>
+          <span>الزيارات:</span>
+          <strong id="erVisitsCount">1</strong>
+        </div>
+        <button class="icon-btn active" data-theme-btn="dark" id="btnDark" title="الوضع الليلي">🌙 <span id="lblDark">ليلي</span></button>
+        <button class="icon-btn" data-theme-btn="light" id="btnLight" title="الوضع النهاري">☀️ <span id="lblLight">نهاري</span></button>
+        <button class="icon-btn" data-theme-btn="reading" id="btnRead" title="وضع القراءة">📖 <span id="lblRead">قراءة</span></button>
+        <button class="icon-btn" id="btnShareSite" title="مشاركة الموقع">🔗 <span id="lblShare">مشاركة الموقع</span></button>
+        <button class="icon-btn" id="btnAuthOpen" type="button" title="حسابي">👤 <span id="lblAuth">حسابي</span></button>
+      </div>
+
+      <nav>
+        <button class="active" data-tab="lexicon" id="navLexicon">القاموس (40 مصطلحاً)</button>
+        <button data-tab="scenario" id="navScenario">المواقف الميدانية</button>
+        <button data-tab="formulas" id="navFormulas">المعادلات والقوانين</button>
+        <button data-tab="history" id="navHistory">تاريخ الطاقة</button>
+        <button data-tab="library" id="navLibrary">المكتبة الهندسية</button>
+        <button data-tab="quiz" id="navQuiz">الاختبار والشهادة</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="lexicon" class="tab-panel active">
+      <div class="section-header">
+        <h2 id="lexTitle">القاموس الميداني السداسي اللغات</h2>
+        <p id="lexSub">ابحث عن المصطلح أو الرمز، واستمع للنطق عبر زر 🔊، واضغط على أي لغة لترجمة كامل الموقع وتفعيلها في البطاقات.</p>
+      </div>
+      <div class="controls">
+        <input type="text" id="searchInput" class="search-input" placeholder="ابحث بالعربية، الفرنسية، الإنجليزية، أو الرمز (مثل: NPSH, Q, ΔP)..." />
+        <div class="lang-toggles" id="langToggles">
+          <button class="lang-chip active ui-active" data-lang="ar">العربية</button>
+          <button class="lang-chip active" data-lang="fr">Français</button>
+          <button class="lang-chip active" data-lang="en">English</button>
+          <button class="lang-chip active" data-lang="de">Deutsch</button>
+          <button class="lang-chip active" data-lang="ru">Русский</button>
+          <button class="lang-chip active" data-lang="zh">中文</button>
+        </div>
+      </div>
+      <div class="grid" id="termsGrid"></div>
+    </section>
+
+    <section id="scenario" class="tab-panel">
+      <div class="section-header">
+        <h2 id="scTitle">المواقف الميدانية التفاعلية (01 – 04)</h2>
+        <p id="scSub">اختر الموقف الميداني، اقرأ المعطيات ولاحظ الرسم التوضيحي، ثم حدّد الإجراء التشغيلي الأول الصحيح.</p>
+      </div>
+      <div class="scenario-box">
+        <div class="scenario-tabs" id="scenarioTabs"></div>
+        <div class="scenario-meta">
+          <h3 id="scenarioTitle" style="color:var(--accent);font-size:1.15rem;"></h3>
+          <span class="term-unit" id="scenarioUnit"></span>
+        </div>
+        <p id="scenarioDesc" style="margin-bottom:0.85rem;"></p>
+        <div class="field-sentence" style="margin-bottom:1rem;">
+          <span id="scPhraseLabel" style="color:var(--muted);font-size:0.78rem;display:block;margin-bottom:0.2rem;">الجملة التشغيلية الميدانية (Français):</span>
+          <bdi dir="ltr" id="scenarioPhrase"></bdi>
+        </div>
+        <div class="svg-wrap" id="scenarioSvg"></div>
+        <div class="options-list" id="scenarioOptions"></div>
+        <div class="feedback" id="scenarioFeedback"></div>
+      </div>
+
+      <div class="section-header" style="margin-top:1.75rem;">
+        <h3 id="edpAppsTitle" style="font-size:1.2rem;color:var(--accent);">التطبيقات اليومية لمعادلات EDP</h3>
+        <p id="edpAppsSub" style="color:var(--muted);font-size:0.9rem;">أمثلة عملية تربط المعادلات التفاضلية الجزئية بالأنظمة الفيزيائية والهندسية.</p>
+      </div>
+      <div class="grid" id="edpAppsGrid"></div>
+    </section>
+
+    <section id="formulas" class="tab-panel">
+      <div class="section-header">
+        <h2>المعادلات والقوانين الهندسية</h2>
+        <p>مرجع سريع لميكانيك الموائع، النقل الحراري، ونقل المحروقات (وحدات SI) مع تعريف المتغيرات والنسخ الفوري.</p>
+      </div>
+      <div class="controls">
+        <input type="search" id="formulaSearch" class="search-input" placeholder="ابحث عن قانون أو رمز (Re, Fourier, ΔP, Darcy)..." />
+        <select id="formulaCategory" class="select-input">
+          <option value="all">كل التخصصات</option>
+          <option value="fluids">ميكانيك الموائع</option>
+          <option value="pipelines">الأنابيب والمحروقات</option>
+          <option value="heat">النقل الحراري</option>
+          <option value="numerical">Numerical Methods (الطرق العددية)</option>
+        </select>
+      </div>
+      <div class="grid" id="formulasGrid"></div>
+    </section>
+
+    <section id="history" class="tab-panel">
+      <div class="er-history-box" id="energyHistoryBox">
+        <div class="er-reading-progress-wrap" aria-hidden="true">
+          <div id="erReadingProgress" class="er-reading-progress"></div>
+        </div>
+        <div class="section-header">
+          <span style="color:var(--accent);font-size:0.82rem;font-weight:700;">مقال مرجعي • EngiReady</span>
+          <h2>تاريخ الطاقة: من الكتلة الحيوية إلى الوقود الأحفوري والطاقات المتجددة</h2>
+          <p>قراءة هندسية واقتصادية في تطور مصادر القدرة، شبكات النقل، وأنظمة التحويل الطاقي.</p>
+        </div>
+
+        <nav class="er-history-toc" aria-label="محاور المقال">
+          <a href="#era-biomass">1. البدايات والكتلة الحيوية</a>
+          <a href="#era-coal">2. الفحم والثورة الصناعية</a>
+          <a href="#era-oil-gas">3. النفط والغاز والأنابيب</a>
+          <a href="#era-nuclear">4. الكهرباء والنووي</a>
+          <a href="#era-renewables">5. المتجددة والهيدروجين</a>
+        </nav>
+
+        <div class="er-history-timeline">
+          <div class="er-tl-item"><strong>قبل 1800</strong><span>الخشب والرياح والمياه</span></div>
+          <div class="er-tl-item"><strong>1769–1900</strong><span>البخار والفحم والسكك</span></div>
+          <div class="er-tl-item"><strong>1859–1970s</strong><span>النفط والغاز والبتروكيماويات</span></div>
+          <div class="er-tl-item"><strong>1950s–اليوم</strong><span>الشبكات والنووي والمتجددة</span></div>
+        </div>
+
+        <article class="er-history-article">
+          <h3 id="era-biomass">1. العصور الأولى: العضلة والكتلة الحيوية والطاقة الميكانيكية المباشرة</h3>
+          <p>اعتمدت المجتمعات البشرية لآلاف السنين على الخشب والمخلفات العضوية للتدفئة والطهي، وإلى جانبها الطواحين المائية والشراعية. كانت الكثافة الطاقية منخفضة، والاعتماد الجغرافي صارماً؛ إذ تركزت الصناعات البدائية قرب الأنهار والغابات دون قدرة حقيقية على نقل القدرة لمسافات طويلة.</p>
+
+          <h3 id="era-coal">2. الثورة الصناعية والفحم الحجري: فك الارتباط بالموقع</h3>
+          <p>مثّل تطوير المحرك البخاري ثم التوربينات تحولاً جذرياً في تحويل الحرارة إلى عمل ميكانيكي. أصبح الفحم الحجري الوقود الرئيسي للمصانع والقطارات والسفن، ما سمح ببناء مراكز إنتاج ضخمة بعيداً عن مجاري المياه، لكنه طرح تحديات مبكرة تتعلق باللوجستيات والغبار والانبعاثات.</p>
+
+          <h3 id="era-oil-gas">3. عصر النفط والغاز الطبيعي: الكثافة العالية وشبكات النقل</h3>
+          <p>مع ظهور محركات الاحتراق الداخلي في أواخر القرن التاسع عشر وتوسعها في القرن العشرين، تصدّر النفط الخام قطاع النقل بفضل كثافته الطاقية العالية وسهولة تخزينه. بالتوازي، تطورت هندسة <strong>نقل وتوزيع المحروقات</strong> عبر خطوط الأنابيب، والمضخات والضواغط، وصمامات التحكم، ومحطات القياس، ثم توسع الغاز الطبيعي والغاز المسال (LNG) لتوليد الكهرباء والصناعة.</p>
+          <blockquote>الدرس الهندسي الأبرز من تاريخ الهيدروكربونات: قيمة المورد لا تُقاس بالاستخراج وحده، بل بكفاءة النقل، وسلامة الاحتواء، وموثوقية الصيانة.</blockquote>
+
+          <h3 id="era-nuclear">4. الشبكات الكهربائية والطاقة النووية: الحمل الأساسي</h3>
+          <p>حوّل التيار المتردد والمحولات الكهربائية الطاقة من سلعة موضعية إلى شبكة مترابطة. وفي منتصف القرن العشرين دخلت الطاقة النووية لتوفير قدرة قاعدة (Base Load) عالية الاستقرار دون انبعاثات كربونية مباشرة أثناء التشغيل، مع اشتراطات صارمة للأمان وإدارة الوقود والنفايات.</p>
+
+          <h3 id="era-renewables">5. الطاقات المتجددة، التخزين، والهيدروجين: المنظومة الهجينة</h3>
+          <p>شهدت العقود الأخيرة هبوطاً حاداً في تكلفة الخلايا الكهروضوئية وتوربينات الرياح، ما جعلها ركيزة متنامية في مزيج الكهرباء. ومع ذلك، تفرض طبيعتها المتقطعة الاعتماد على:</p>
+          <ul>
+            <li><strong>التخزين:</strong> البطاريات الشبكية، الضخ التخزيني (Pumped Hydro)، والحرارة المخزنة.</li>
+            <li><strong>الشبكات الذكية:</strong> موازنة الأحمال والربط البيني الإقليمي.</li>
+            <li><strong>الوقود منخفض الكربون والهيدروجين:</strong> كحلول للقطاعات الصعبة الكهرباء مثل الصناعات الثقيلة والنقل البحري والجوي.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="library" class="tab-panel">
+      <div class="section-header">
+        <h2 id="libTitle">المكتبة الهندسية (نواة المحروقات)</h2>
+        <p id="libSub">ملخصات وقوانين وشروط التطبيق الأساسية — يمكنك لاحقاً ربط كل بطاقة برابط PDF على Google Drive.</p>
+      </div>
+      <div class="grid" id="libraryGrid"></div>
+    </section>
+
+    <section id="quiz" class="tab-panel">
+      <div class="section-header">
+        <h2 id="quizTitle">اختبار الكفاءة والشهادة التحفيزية (40 سؤالاً)</h2>
+        <p id="quizSub">أجب عن الأسئلة الأربعين — نسبة النجاح المطلوبة تفوق 80% (أي 33/40 فأعلى) لإصدار شهادتك فوراً بصيغة PNG.</p>
+      </div>
+
+      <div class="lang-toggles" id="quizLangs">
+        <button type="button" class="icon-btn" data-qlang="ar" onclick="setQuizLang('ar')">العربية</button>
+        <button type="button" class="icon-btn" data-qlang="fr" onclick="setQuizLang('fr')">Français</button>
+        <button type="button" class="icon-btn" data-qlang="en" onclick="setQuizLang('en')">English</button>
+        <button type="button" class="icon-btn" data-qlang="de" onclick="setQuizLang('de')">Deutsch</button>
+        <button type="button" class="icon-btn" data-qlang="ru" onclick="setQuizLang('ru')">Русский</button>
+        <button type="button" class="icon-btn" data-qlang="zh" onclick="setQuizLang('zh')">中文</button>
+      </div>
+      <div class="quiz-summary" id="quizSummary"></div>
+      <div id="quizContainer"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+        <input type="text" id="studentName" class="search-input" style="max-width:320px;" placeholder="أدخل اسمك الكامل للشهادة..." />
+        <button class="btn" id="submitQuiz">تصحيح الاختبار وإصدار الشهادة</button>
+      </div>
+      <p id="quizMsg" style="margin-top:0.8rem;font-weight:600;"></p>
+
+      <div class="cert-area" id="certArea">
+        <h3 id="certHeading" style="color:var(--success);">مبروك! تم إصدار شهادتك التحفيزية</h3>
+        <canvas id="certCanvas" width="900" height="540"></canvas>
+        <br />
+        <button class="btn" id="downloadCert">تحميل الشهادة (PNG)</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="shareModalTitle" style="font-size:1.05rem;color:var(--accent);">مشاركة</h3>
+        <button class="icon-btn" id="closeShareModal">✕</button>
+      </div>
+      <div class="modal-preview" id="sharePreview"></div>
+      <div class="share-grid">
+        <a class="share-link-btn" id="shareWhatsApp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a class="share-link-btn" id="shareTelegram" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a class="share-link-btn" id="shareLinkedIn" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="share-link-btn" id="shareX" target="_blank" rel="noopener noreferrer">X (Twitter)</a>
+        <a class="share-link-btn" id="shareFacebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <button class="share-link-btn" id="copyShareBtn">📋 <span id="lblCopy">نسخ النص</span></button>
+      </div>
+    </div>
+  </div>
+
+    <div class="modal-backdrop" id="authProfileModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="authModalTitle" style="font-size:1.05rem;color:var(--accent);">حسابي</h3>
+        <button class="icon-btn" id="closeAuthProfileModal" type="button">✕</button>
+      </div>
+      <div class="auth-profile-box">
+        <div><strong id="lblProfileName">الاسم:</strong> <span id="profileNameVal"></span></div>
+        <div><strong id="lblProfileEmail">البريد:</strong> <span id="profileEmailVal" dir="ltr"></span></div>
+        <div id="profileQuizRow" style="display:none;"><strong id="lblProfileScore">آخر نتيجة:</strong> <span id="profileScoreVal"></span></div>
+      </div>
+      <button type="button" class="btn btn-outline" id="authLogoutBtn" style="width:100%;margin-top:0.85rem;">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">تم النسخ بنجاح</div>
+
+  <footer>
+    <p id="footerMain">EngiReady | تخصص التجربة الأولى: هندسة نقل وتوزيع المحروقات</p>
+    <p style="margin-top:0.35rem;"><span id="footerFeedback">هل لديك ملاحظة أو مصطلح تقترحه؟</span> <a id="footerLink" href="https://docs.google.com/forms/" target="_blank" rel="noopener noreferrer">أرسل ملاحظتك عبر Google Forms</a></p>
+  </footer>
+
+  <script>
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeStorageGet(store, key) {
+      try { return store.getItem(key); } catch (_) { return null; }
+    }
+    function safeStorageSet(store, key, val) {
+      try { store.setItem(key, val); } catch (_) {}
+    }
+
+    let activeAudio = null;
+    function stopAllSpeech() {
+      if (activeAudio) {
+        try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
+        activeAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    function copyTextSafe(text, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+      } else {
+        fallbackCopy(text, onDone);
+      }
+    }
+    function fallbackCopy(text, onDone) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); if (onDone) onDone(); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    (function initVisitCounter() {
+      const countEl = document.getElementById("erVisitsCount");
+      if (!countEl) return;
+      const SUPABASE_URL = "";
+      const SUPABASE_ANON_KEY = "";
+      const PAGE_KEY = "engiready_index";
+      const localKey = `er_local_visits_${PAGE_KEY}`;
+      const sessionKey = `er_counted_${PAGE_KEY}`;
+
+      function updateLocal() {
+        let current = Number(safeStorageGet(localStorage, localKey) || "0");
+        if (!safeStorageGet(sessionStorage, sessionKey)) {
+          current += 1;
+          safeStorageSet(localStorage, localKey, String(current));
+          safeStorageSet(sessionStorage, sessionKey, "1");
+        }
+        countEl.textContent = current.toLocaleString("ar-DZ");
+      }
+
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) { updateLocal(); return; }
+      const shouldInc = !safeStorageGet(sessionStorage, sessionKey);
+      const endpoint = shouldInc
+        ? `${SUPABASE_URL}/rest/v1/rpc/increment_visit`
+        : `${SUPABASE_URL}/rest/v1/page_visits?select=visits&page_key=eq.${encodeURIComponent(PAGE_KEY)}`;
+      const opts = shouldInc
+        ? { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, body: JSON.stringify({ p_key: PAGE_KEY }) }
+        : { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } };
+
+      fetch(endpoint, opts)
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(data => {
+          const total = Array.isArray(data) ? data[0]?.visits : data;
+          if (typeof total === "number") { safeStorageSet(sessionStorage, sessionKey, "1"); countEl.textContent = total.toLocaleString("ar-DZ"); }
+          else updateLocal();
+        })
+        .catch(() => updateLocal());
+    })();
+
+    const uiStrings = {
+      ar: {
+        dir: "rtl", lang: "ar",
+        brandSub: "هندسة نقل وتوزيع المحروقات",
+        lblDark: "ليلي", lblLight: "نهاري", lblRead: "قراءة", lblShare: "مشاركة الموقع",
+        shareSiteTitle: "مشاركة منصة EngiReady", shareTermTitle: "مشاركة المصطلح", lblCopy: "نسخ النص", copied: "تم نسخ النص بنجاح ✓",
+        shareSiteText: "اكتشف منصة EngiReady لتعلم مصطلحات هندسة نقل وتوزيع المحروقات بـ 6 لغات، مع مواقف ميدانية ومعادلات واختبار شهادة:",
+        navLexicon: "القاموس (6 لغات)", navScenario: "المواقف الميدانية", navFormulas: "المعادلات والقوانين", navHistory: "تاريخ الطاقة", navLibrary: "المكتبة الهندسية", navQuiz: "الاختبار والشهادة",
+        lexTitle: "القاموس الميداني السداسي اللغات",
+        lexSub: "ابحث عن المصطلح أو الرمز، واستمع للنطق عبر زر 🔊، واضغط على أي لغة لترجمة كامل الموقع وتفعيلها في البطاقات.",
+        searchPlaceholder: "ابحث بالعربية، الفرنسية، الإنجليزية، أو الرمز (مثل: NPSH, Q, ΔP)...",
+        noResults: "لا توجد نتائج مطابقة لبحثك.",
+        scTitle: "المواقف الميدانية التفاعلية (01 – 04)",
+        scSub: "اختر الموقف الميداني، اقرأ المعطيات ولاحظ الرسم التوضيحي، ثم حدّد الإجراء التشغيلي الأول الصحيح.",
+        scCodePrefix: "موقف",
+        scPhraseLabel: "الجملة التشغيلية الميدانية (Français):",
+        libTitle: "المكتبة الهندسية (نواة المحروقات)",
+        libSub: "ملخصات وقوانين وشروط التطبيق الأساسية — يمكنك لاحقاً ربط كل بطاقة برابط PDF على Google Drive.",
+        pdfBtn: "فتح الملخص (PDF)",
+        pdfAlert: "أضف هنا رابط ملف PDF الخاص بك على Google Drive.",
+        quizTitle: "اختبار الكفاءة والشهادة التحفيزية (40 سؤالاً)",
+        quizSub: "أجب عن الأسئلة الأربعين — نسبة النجاح المطلوبة تفوق 80% (أي 33/40 فأعلى) لإصدار شهادتك فوراً بصيغة PNG.",
+        namePlaceholder: "أدخل اسمك الكامل للشهادة...",
+        submitQuiz: "تصحيح الاختبار وإصدار الشهادة",
+        okBadge: "✓ صحيح", badBadge: "✗ خطأ", skipBadge: "✗ غير مجاب",
+        correctAnsLabel: "الإجابة الصحيحة",
+        sumOk: "✓ صحيح", sumBad: "✗ خطأ", sumSkip: "— غير مجاب",
+        passMsg: (s, t, p) => `أحسنت! نتيجتك: ${s}/${t} (${p.toFixed(1)}%) — تجاوزت حد النجاح (أعلى من 80%).`,
+        failMsg: (s, t, p) => `نتيجتك: ${s}/${t} (${p.toFixed(1)}%). راجع الأسئلة المظللة بالأحمر والأخضر ثم أعد المحاولة (المطلوب 33/40 فأعلى).`,
+        defaultStudent: "طالب هندسة",
+        certHeading: "مبروك! تم إصدار شهادتك التحفيزية",
+        downloadCert: "تحميل الشهادة (PNG)",
+        certTitle: "شهادة إتمام تحفيزية | Attestation de Réussite",
+        certGrant: "تُمنح هذه الشهادة التحفيزية إلى:",
+        certCourse: "لاجتيازه الاختبار الشامل (40 سؤالاً) في هندسة نقل وتوزيع المحروقات",
+        certScore: (p) => `النتيجة: ${p.toFixed(1)}%`,
+        certNote: "شهادة تحفيزية تعليمية — Field-Ready Engineering",
+        footerMain: "EngiReady | تخصص التجربة الأولى: هندسة نقل وتوزيع المحروقات",
+        footerFeedback: "هل لديك ملاحظة أو مصطلح تقترحه؟",
+        footerLink: "أرسل ملاحظتك عبر Google Forms"
+      },
+      fr: {
+        dir: "ltr", lang: "fr",
+        brandSub: "Transport & Distribution des Hydrocarbures",
+        lblDark: "Sombre", lblLight: "Clair", lblRead: "Lecture", lblShare: "Partager",
+        shareSiteTitle: "Partager EngiReady", shareTermTitle: "Partager le terme", lblCopy: "Copier le texte", copied: "Copié avec succès ✓",
+        shareSiteText: "Découvrez EngiReady pour maîtriser le vocabulaire hydrocarbures en 6 langues :",
+        navLexicon: "Lexique (6 langues)", navScenario: "Scénarios Terrain", navFormulas: "Équations", navHistory: "Histoire", navLibrary: "Bibliothèque", navQuiz: "Quiz & Certificat",
+        lexTitle: "Lexique Terrain Hexalingue",
+        lexSub: "Recherchez un terme ou symbole, écoutez via 🔊, et cliquez sur une langue pour traduire le site.",
+        searchPlaceholder: "Rechercher en AR, FR, EN, DE, RU, ZH ou symbole (ex: NPSH, Q, ΔP)...",
+        noResults: "Aucun résultat ne correspond à votre recherche.",
+        scTitle: "Scénarios Terrain Interactifs (01 – 04)",
+        scSub: "Sélectionnez un scénario, observez le schéma SVG et choisissez la première action opérationnelle.",
+        scCodePrefix: "Scénario",
+        scPhraseLabel: "Phrase opérationnelle terrain (Français) :",
+        libTitle: "Bibliothèque Ingénierie (Cœur Hydrocarbures)",
+        libSub: "Résumés, lois et conditions d'application — liez chaque carte à un PDF Google Drive.",
+        pdfBtn: "Ouvrir le résumé (PDF)",
+        pdfAlert: "Ajoutez ici le lien PDF de votre Google Drive.",
+        quizTitle: "Test de Compétence & Certificat (40 questions)",
+        quizSub: "Répondez aux 20 questions — seuil de réussite > 80% (33/40 minimum) pour générer le PNG.",
+        namePlaceholder: "Entrez votre nom complet...",
+        submitQuiz: "Corriger & Générer le Certificat",
+        okBadge: "✓ Correct", badBadge: "✗ Faux", skipBadge: "✗ Non répondu",
+        correctAnsLabel: "Réponse correcte",
+        sumOk: "✓ Correct", sumBad: "✗ Faux", sumSkip: "— Non répondu",
+        passMsg: (s, t, p) => `Bravo ! Score : ${s}/${t} (${p.toFixed(1)}%) — Seuil > 80% atteint.`,
+        failMsg: (s, t, p) => `Score : ${s}/${t} (${p.toFixed(1)}%). Vérifiez les zones rouges/vertes et réessayez (33/40+).`,
+        defaultStudent: "Étudiant Ingénieur",
+        certHeading: "Félicitations ! Votre certificat est prêt",
+        downloadCert: "Télécharger le Certificat (PNG)",
+        certTitle: "Attestation de Réussite | شهادة إتمام",
+        certGrant: "Certificat décerné à :",
+        certCourse: "Pour la réussite au test complet (40 questions) — Transport des Hydrocarbures",
+        certScore: (p) => `Score : ${p.toFixed(1)}%`,
+        certNote: "Certificat éducatif motivant — Field-Ready Engineering",
+        footerMain: "EngiReady | Transport & Distribution des Hydrocarbures",
+        footerFeedback: "Une remarque ou un terme à proposer ?",
+        footerLink: "Envoyer via Google Forms"
+      },
+      en: {
+        dir: "ltr", lang: "en",
+        brandSub: "Hydrocarbon Transport & Distribution",
+        lblDark: "Dark", lblLight: "Light", lblRead: "Reading", lblShare: "Share",
+        shareSiteTitle: "Share EngiReady", shareTermTitle: "Share Term", lblCopy: "Copy Text", copied: "Copied successfully ✓",
+        shareSiteText: "Check out EngiReady, the 6-language hydrocarbon engineering lexicon with field scenarios & quiz:",
+        navLexicon: "Lexicon (6 langs)", navScenario: "Field Scenarios", navFormulas: "Formulas", navHistory: "History", navLibrary: "Engineering Library", navQuiz: "Quiz & Certificate",
+        lexTitle: "Six-Language Field Lexicon",
+        lexSub: "Search by term or symbol, listen via 🔊, and click a language chip to translate the entire site.",
+        searchPlaceholder: "Search in AR, FR, EN, DE, RU, ZH or symbol (e.g. NPSH, Q, ΔP)...",
+        noResults: "No matching terms found.",
+        scTitle: "Interactive Field Scenarios (01 – 04)",
+        scSub: "Select a scenario, inspect the SVG diagram, and pick the safest first operational action.",
+        scCodePrefix: "Scenario",
+        scPhraseLabel: "Field operational phrase (Français):",
+        libTitle: "Engineering Library (Hydrocarbons Core)",
+        libSub: "Summaries, equations, and operating conditions — link each card to a Google Drive PDF.",
+        pdfBtn: "Open Summary (PDF)",
+        pdfAlert: "Add your Google Drive PDF link here.",
+        quizTitle: "Competency Quiz & Certificate (40 Questions)",
+        quizSub: "Answer all 20 questions — passing score must exceed 80% (33/40+) to generate your PNG certificate.",
+        namePlaceholder: "Enter your full name for the certificate...",
+        submitQuiz: "Grade Quiz & Issue Certificate",
+        okBadge: "✓ Correct", badBadge: "✗ Wrong", skipBadge: "✗ Unanswered",
+        correctAnsLabel: "Correct answer",
+        sumOk: "✓ Correct", sumBad: "✗ Wrong", sumSkip: "— Unanswered",
+        passMsg: (s, t, p) => `Great job! Score: ${s}/${t} (${p.toFixed(1)}%) — Above 80% threshold.`,
+        failMsg: (s, t, p) => `Score: ${s}/${t} (${p.toFixed(1)}%). Review red/green items and retry (33/40+ required).`,
+        defaultStudent: "Engineering Student",
+        certHeading: "Congratulations! Your certificate has been issued",
+        downloadCert: "Download Certificate (PNG)",
+        certTitle: "Certificate of Completion | شهادة إتمام",
+        certGrant: "Awarded to:",
+        certCourse: "For passing the 20-question Hydrocarbon Transport & Distribution Assessment",
+        certScore: (p) => `Score: ${p.toFixed(1)}%`,
+        certNote: "Educational certificate — Field-Ready Engineering",
+        footerMain: "EngiReady | Hydrocarbon Transport & Distribution",
+        footerFeedback: "Have feedback or a term to suggest?",
+        footerLink: "Submit via Google Forms"
+      },
+      de: {
+        dir: "ltr", lang: "de",
+        brandSub: "Transport & Verteilung von Kohlenwasserstoffen",
+        lblDark: "Dunkel", lblLight: "Hell", lblRead: "Lesen", lblShare: "Teilen",
+        shareSiteTitle: "EngiReady teilen", shareTermTitle: "Begriff teilen", lblCopy: "Text kopieren", copied: "Kopiert ✓",
+        shareSiteText: "Entdecke EngiReady – das sechssprachige Feldlexikon für Kohlenwasserstofftechnik:",
+        navLexicon: "Lexikon (6 Sprachen)", navScenario: "Feldszenarien", navFormulas: "Formeln", navHistory: "Geschichte", navLibrary: "Bibliothek", navQuiz: "Quiz & Zertifikat",
+        lexTitle: "Sechssprachiges Feldlexikon",
+        lexSub: "Nach Begriff suchen, über 🔊 anhören und Sprache wählen.",
+        searchPlaceholder: "Suche nach Begriff oder Symbol (z. B. NPSH, Q, ΔP)...",
+        noResults: "Keine passenden Ergebnisse gefunden.",
+        scTitle: "Interaktive Feldszenarien (01 – 04)",
+        scSub: "Szenario wählen, SVG-Schema prüfen und die richtige Erstmaßnahme bestimmen.",
+        scCodePrefix: "Szenario",
+        scPhraseLabel: "Betriebssatz im Feld (Français):",
+        libTitle: "Ingenieur-Bibliothek (Kohlenwasserstoffe)",
+        libSub: "Zusammenfassungen und Kennzahlen — später mit Google-Drive-PDF verlinkbar.",
+        pdfBtn: "Zusammenfassung (PDF)",
+        pdfAlert: "Fügen Sie hier Ihren Google-Drive-PDF-Link ein.",
+        quizTitle: "Kompetenztest & Zertifikat (40 Fragen)",
+        quizSub: "20 Fragen beantworten — Bestehensgrenze über 80% (mind. 33/40) für das PNG-Zertifikat.",
+        namePlaceholder: "Vollständigen Namen eingeben...",
+        submitQuiz: "Auswerten & Zertifikat erstellen",
+        okBadge: "✓ Richtig", badBadge: "✗ Falsch", skipBadge: "✗ Offen",
+        correctAnsLabel: "Richtige Antwort",
+        sumOk: "✓ Richtig", sumBad: "✗ Falsch", sumSkip: "— Offen",
+        passMsg: (s, t, p) => `Stark! Ergebnis: ${s}/${t} (${p.toFixed(1)}%) — Über 80%.`,
+        failMsg: (s, t, p) => `Ergebnis: ${s}/${t} (${p.toFixed(1)}%). Rot/Grün prüfen und erneut versuchen (33/40+).`,
+        defaultStudent: "Ingenieurstudent",
+        certHeading: "Glückwunsch! Ihr Zertifikat wurde erstellt",
+        downloadCert: "Zertifikat laden (PNG)",
+        certTitle: "Teilnahmebescheinigung | شهادة إتمام",
+        certGrant: "Ausgestellt für:",
+        certCourse: "Erfolgreicher Abschluss des Tests (40 Fragen) — Kohlenwasserstofftransport",
+        certScore: (p) => `Ergebnis: ${p.toFixed(1)}%`,
+        certNote: "Lernzertifikat — Field-Ready Engineering",
+        footerMain: "EngiReady | Transport von Kohlenwasserstoffen",
+        footerFeedback: "Feedback oder Begriffsvorschlag?",
+        footerLink: "Über Google Forms senden"
+      },
+      ru: {
+        dir: "ltr", lang: "ru",
+        brandSub: "Транспорт и распределение углеводородов",
+        lblDark: "Тёмная", lblLight: "Светлая", lblRead: "Чтение", lblShare: "Поделиться",
+        shareSiteTitle: "Поделиться EngiReady", shareTermTitle: "Поделиться термином", lblCopy: "Копировать", copied: "Скопировано ✓",
+        shareSiteText: "Платформа EngiReady — словарь инженера по транспорту углеводородов на 6 языках:",
+        navLexicon: "Словарь (6 языков)", navScenario: "Сценарии", navFormulas: "Формулы", navHistory: "История", navLibrary: "Библиотека", navQuiz: "Тест и сертификат",
+        lexTitle: "Шестиязычный полевой словарь",
+        lexSub: "Ищите термины, слушайте произношение (🔊) и выбирайте язык.",
+        searchPlaceholder: "Поиск по термину или символу (например: NPSH, Q, ΔP)...",
+        noResults: "Совпадений не найдено.",
+        scTitle: "Интерактивные сценарии (01 – 04)",
+        scSub: "Выберите сценарий, изучите схему SVG и укажите первое действие.",
+        scCodePrefix: "Сценарий",
+        scPhraseLabel: "Оперативная фраза на объекте (Français):",
+        libTitle: "Инженерная библиотека (Углеводороды)",
+        libSub: "Конспекты и формулы — можно связать с PDF на Google Drive.",
+        pdfBtn: "Открыть конспект (PDF)",
+        pdfAlert: "Добавьте сюда ссылку на PDF в Google Drive.",
+        quizTitle: "Тест компетенций и сертификат (40 вопросов)",
+        quizSub: "Ответьте на 20 вопросов — порог выше 80% (от 33/40) для выдачи PNG-сертификата.",
+        namePlaceholder: "Введите полное имя для сертификата...",
+        submitQuiz: "Проверить и выдать сертификат",
+        okBadge: "✓ Верно", badBadge: "✗ Ошибка", skipBadge: "✗ Без ответа",
+        correctAnsLabel: "Правильный ответ",
+        sumOk: "✓ Верно", sumBad: "✗ Ошибка", sumSkip: "— Без ответа",
+        passMsg: (s, t, p) => `Отлично! Результат: ${s}/${t} (${p.toFixed(1)}%) — выше 80%.`,
+        failMsg: (s, t, p) => `Результат: ${s}/${t} (${p.toFixed(1)}%). Проверьте ответы и попробуйте снова (33/40+).`,
+        defaultStudent: "Студент-инженер",
+        certHeading: "Поздравляем! Сертификат сформирован",
+        downloadCert: "Скачать сертификат (PNG)",
+        certTitle: "Сертификат прохождения | شهادة إتمام",
+        certGrant: "Выдан:",
+        certCourse: "За успешное прохождение теста (40 вопросов) по транспорту углеводородов",
+        certScore: (p) => `Результат: ${p.toFixed(1)}%`,
+        certNote: "Учебный сертификат — Field-Ready Engineering",
+        footerMain: "EngiReady | Транспорт углеводородов",
+        footerFeedback: "Есть замечание или термин?",
+        footerLink: "Отправить через Google Forms"
+      },
+      zh: {
+        dir: "ltr", lang: "zh",
+        brandSub: "油气储运与分配",
+        lblDark: "夜间", lblLight: "日间", lblRead: "阅读", lblShare: "分享",
+        shareSiteTitle: "分享 EngiReady", shareTermTitle: "分享术语", lblCopy: "复制文本", copied: "已复制 ✓",
+        shareSiteText: "推荐六语种油气储运工程词典平台 EngiReady：",
+        navLexicon: "词典 (6语种)", navScenario: "现场情景", navFormulas: "公式", navHistory: "历史", navLibrary: "工程文库", navQuiz: "测验与证书",
+        lexTitle: "六语种工程现场词典",
+        lexSub: "按术语搜索、点击 🔊 收听发音并切换语言。",
+        searchPlaceholder: "搜索术语或符号（如 NPSH, Q, ΔP）...",
+        noResults: "未找到匹配结果。",
+        scTitle: "交互式现场情景 (01 – 04)",
+        scSub: "选择情景、查看 SVG 示意图并选出首要操作。",
+        scCodePrefix: "情景",
+        scPhraseLabel: "现场操作语句 (Français):",
+        libTitle: "工程文库（油气核心）",
+        libSub: "核心公式与摘要——后续可绑定 Google Drive PDF。",
+        pdfBtn: "打开摘要 (PDF)",
+        pdfAlert: "在此添加您的 Google Drive PDF 链接。",
+        quizTitle: "能力测验与证书（40题）",
+        quizSub: "完成 20 道题——通过率需超过 80%（33/40 及以上）即可生成 PNG 证书。",
+        namePlaceholder: "输入证书姓名...",
+        submitQuiz: "提交批改并生成证书",
+        okBadge: "✓ 正确", badBadge: "✗ 错误", skipBadge: "✗ 未作答",
+        correctAnsLabel: "正确答案",
+        sumOk: "✓ 正确", sumBad: "✗ 错误", sumSkip: "— 未作答",
+        passMsg: (s, t, p) => `恭喜！得分：${s}/${t} (${p.toFixed(1)}%)——已超过 80%。`,
+        failMsg: (s, t, p) => `得分：${s}/${t} (${p.toFixed(1)}%)。请查看红绿标记并重试（需 33/40+）。`,
+        defaultStudent: "工程学员",
+        certHeading: "恭喜！证书已生成",
+        downloadCert: "下载证书 (PNG)",
+        certTitle: "结业证书 | شهادة إتمام",
+        certGrant: "授予：",
+        certCourse: "通过油气储运综合测验（40题）",
+        certScore: (p) => `得分：${p.toFixed(1)}%`,
+        certNote: "学习激励证书 — Field-Ready Engineering",
+        footerMain: "EngiReady | 油气储运与分配",
+        footerFeedback: "有建议或想补充术语？",
+        footerLink: "通过 Google Forms 提交"
+      }
+    };
+
+    const libraryItems = [
+      { unit: "Fluid Dynamics", title: { ar: "ديناميكا الموائع", fr: "Mécanique des fluides", en: "Fluid Dynamics", de: "Strömungsmechanik", ru: "Механика жидкостей", zh: "流体力学" }, desc: { ar: "رقم رينولدز (Re = ρvD/μ)، الجريان الصفائحي والمضطرب، ومعادلة برنولي مع الفواقد.", fr: "Reynolds (Re), régimes laminaire/turbulent et Bernoulli avec pertes.", en: "Reynolds number, laminar/turbulent regimes, and Bernoulli with losses.", de: "Reynolds-Zahl, laminare/turbulente Strömung und Bernoulli mit Verlusten.", ru: "Число Рейнольдса, режимы течения и уравнение Бернулли с потерями.", zh: "雷诺数、层流/湍流与含损失伯努利方程。" } },
+      { unit: "Transport", title: { ar: "نقل المحروقات", fr: "Transport hydrocarbures", en: "Hydrocarbon Transport", de: "Kohlenwasserstofftransport", ru: "Транспорт углеводородов", zh: "油气输送" }, desc: { ar: "حساب هبوط الضغط (ΔP)، معادلة دارسي-فايسباخ، منحنيات المضخات، ونقطة التشغيل.", fr: "Perte de charge (ΔP), Darcy-Weisbach, courbes de pompes et point de fonctionnement.", en: "Pressure drop (ΔP), Darcy-Weisbach, pump curves, and operating point.", de: "Druckverlust (ΔP), Darcy-Weisbach, Pumpenkennlinien und Betriebspunkt.", ru: "Потери давления (ΔP), Дарси-Вейсбах, характеристики насосов.", zh: "压降、达西-魏斯巴赫公式、泵特性曲线与工况点。" } },
+      { unit: "Heat Transfer", title: { ar: "انتقال الحرارة", fr: "Transfert de chaleur", en: "Heat Transfer", de: "Wärmeübertragung", ru: "Теплопередача", zh: "传热学" }, desc: { ar: "التوصيل، الحمل، الإشعاع، والمقاومات الحرارية في الأنابيب المعزولة والمبادلات.", fr: "Conduction, convection, rayonnement et résistances thermiques.", en: "Conduction, convection, radiation, and thermal resistances.", de: "Leitung, Konvektion, Strahlung und Wärmewiderstände.", ru: "Теплопроводность, конвекция, излучение и тепловые сопротивления.", zh: "导热、对流、辐射与热阻分析。" } },
+      { unit: "Non-Newtonian", title: { ar: "الموائع غير النيوتونية", fr: "Fluides non newtoniens", en: "Non-Newtonian Fluids", de: "Nicht-Newtonsche Fluide", ru: "Неньютоновские жидкости", zh: "非牛顿流体" }, desc: { ar: "السلوك الريولوجي للزيوت الثقيلة والطين، اللزوجة الظاهرية، ومعاملات القص.", fr: "Rhéologie des bruts lourds, viscosité apparente et contraintes de cisaillement.", en: "Heavy crude rheology, apparent viscosity, and shear behavior.", de: "Rheologie schwerer Rohöle, scheinbare Viskosität und Scherung.", ru: "Реология тяжелой нефти, кажущаяся вязкость и сдвиг.", zh: "重油流变性、表观粘度与剪切特性。" } },
+      { unit: "Gas Dynamics", title: { ar: "ديناميكا الغازات", fr: "Dynamique des gaz", en: "Gas Dynamics", de: "Gasdynamik", ru: "Газовая динамика", zh: "气体动力学" }, desc: { ar: "الجريان الانضغاطي، رقم ماخ (Ma)، سرعة الصوت، والصدمات الموجية في خطوط الغاز والضواغط.", fr: "Écoulement compressible, nombre de Mach, vitesse du son et ondes de choc.", en: "Compressible flow, Mach number, speed of sound, and shock waves.", de: "Kompressible Strömung, Mach-Zahl, Schallgeschwindigkeit und Stoßwellen.", ru: "Сжимаемые течения, число Маха, скорость звука и ударные волны.", zh: "可压缩流、马赫数、声速与激波。" } },
+      { unit: "Numerical Methods", title: { ar: "الطرق العددية", fr: "Méthodes numériques", en: "Numerical Methods", de: "Numerische Methoden", ru: "Численные методы", zh: "数值方法" }, desc: { ar: "الفروق المحدودة (FDM)، الحجوم المحدودة (FVM)، الاستقرار العددي، وحل شبكات الأنابيب.", fr: "Différences finies (FDM), volumes finis (FVM), stabilité et réseaux.", en: "Finite differences (FDM), finite volumes (FVM), stability, and networks.", de: "Finite Differenzen (FDM), Finite Volumen (FVM), Stabilität und Netze.", ru: "Конечные разности (FDM), конечные объемы (FVM), устойчивость.", zh: "有限差分、有限体积、稳定性与管网求解。" } }
+    ];
+
+    const terms = [
+      { ar: "معدل التدفق الحجمي", unit: "Q (m³/s)", fr: "Débit volumique", en: "Volumetric flow rate", de: "Volumenstrom", ru: "Объемный расход", zh: "体积流量", sentence: "Vérifier le débit volumique avant d'ouvrir la vanne principale." },
+      { ar: "هبوط الضغط", unit: "ΔP (Pa)", fr: "Perte de charge", en: "Pressure drop", de: "Druckverlust", ru: "Потеря давления", zh: "压降", sentence: "La perte de charge augmente fortement lorsque le filtre est encrassé.", svg: `<svg width="260" height="62" viewBox="0 0 260 62" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="22" width="240" height="20" rx="4" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/><text x="45" y="15" fill="#7dd3fc" font-size="11" text-anchor="middle">P1 (عالي)</text><text x="215" y="15" fill="#fca5a5" font-size="11" text-anchor="middle">P2 (منخفض)</text><polygon points="105,32 155,32 150,27 160,32 150,37" fill="#38bdf8"/><text x="130" y="57" fill="#cbd5e1" font-size="10" text-anchor="middle">ΔP = P1 - P2</text></svg>` },
+      { ar: "التجويف", unit: "P < Pvap", fr: "Cavitation", en: "Cavitation", de: "Kavitation", ru: "Кавитация", zh: "气蚀", sentence: "Maintenir un NPSH disponible suffisant pour éviter la cavitation.", svg: `<svg width="260" height="62" viewBox="0 0 260 62" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="22" width="110" height="20" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/><circle cx="70" cy="32" r="4" fill="#bae6fd"/><circle cx="88" cy="29" r="3" fill="#7dd3fc"/><circle cx="104" cy="35" r="5" fill="#bae6fd"/><circle cx="150" cy="32" r="22" fill="#0f172a" stroke="#ef4444" stroke-width="2"/><text x="150" y="36" fill="#fca5a5" font-size="9" text-anchor="middle">Pump</text><rect x="172" y="22" width="78" height="20" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/></svg>` },
+      { ar: "رقم رينولدز", unit: "Re (-)", fr: "Nombre de Reynolds", en: "Reynolds number", de: "Reynolds-Zahl", ru: "Число Рейнольдса", zh: "雷诺数", sentence: "Le nombre de Reynolds permet de déterminer le régime d'écoulement." },
+      { ar: "اللزوجة الديناميكية", unit: "μ (Pa·s)", fr: "Viscosité dynamique", en: "Dynamic viscosity", de: "Dynamische Viskosität", ru: "Динамическая вязкость", zh: "动力粘度", sentence: "La viscosité dynamique du brut diminue lorsque la température augmente." },
+      { ar: "صمام عزل", unit: "Valve", fr: "Vanne d'isolement", en: "Isolation valve", de: "Absperrventil", ru: "Запорный клапан", zh: "隔离阀", sentence: "Fermer la vanne d'isolement avant toute intervention de maintenance.", svg: `<svg width="260" height="62" viewBox="0 0 260 62" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="26" width="90" height="14" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/><polygon points="105,18 105,48 155,18 155,48" fill="#0284c7" stroke="#f1f5f9" stroke-width="1.5"/><line x1="130" y1="33" x2="130" y2="10" stroke="#f1f5f9" stroke-width="2"/><line x1="112" y1="10" x2="148" y2="10" stroke="#f1f5f9" stroke-width="2.5"/><rect x="155" y="26" width="90" height="14" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1.5"/></svg>` },
+      { ar: "مضخة طاردة مركزية", unit: "Pump", fr: "Pompe centrifuge", en: "Centrifugal pump", de: "Kreiselpumpe", ru: "Центробежный насос", zh: "离心泵", sentence: "La pompe centrifuge doit être amorcée avant le démarrage." },
+      { ar: "الطبقة الحدية", unit: "δ (m)", fr: "Couche limite", en: "Boundary layer", de: "Grenzschicht", ru: "Пограничный слой", zh: "边界层", sentence: "Les frottements visqueux dominent à l'intérieur de la couche limite." },
+      { ar: "جريان مضطرب", unit: "Re > 4000", fr: "Écoulement turbulent", en: "Turbulent flow", de: "Turbulente Strömung", ru: "Турбулентный поток", zh: "湍流", sentence: "Un écoulement turbulent favorise le mélange et le transfert thermique." },
+      { ar: "صافي السحب الموجب المتاح", unit: "NPSHa (m)", fr: "NPSH disponible", en: "Available NPSH", de: "Verfügbares NPSH", ru: "Располагаемый кавитационный запас", zh: "有效汽蚀余量", sentence: "Comparer le NPSH disponible au NPSH requis par le constructeur." },
+      { ar: "التوصيل الحراري", unit: "λ (W/(m·K))", fr: "Conduction thermique", en: "Thermal conduction", de: "Wärmeleitung", ru: "Теплопроводность", zh: "热传导", sentence: "La conduction thermique traverse la paroi métallique de la conduite." },
+      { ar: "الحمل الحراري", unit: "h (W/(m²·K))", fr: "Convection thermique", en: "Thermal convection", de: "Konvektion", ru: "Конвекция", zh: "对流换热", sentence: "La convection thermique dépend de la vitesse du fluide le long du tube." },
+      { ar: "الإشعاع الحراري", unit: "Φ (W)", fr: "Rayonnement thermique", en: "Thermal radiation", de: "Wärmestrahlung", ru: "Тепловое излучение", zh: "热辐射", sentence: "Le rayonnement thermique devient notable sur les surfaces à haute température." },
+      { ar: "التدفق الحراري", unit: "q (W/m²)", fr: "Flux thermique", en: "Heat flux", de: "Wärmestromdichte", ru: "Тепловой поток", zh: "热通量", sentence: "Mesurer le flux thermique pour évaluer l'efficacité de l'isolation." },
+      { ar: "المقاومة الحرارية", unit: "Rth (K/W)", fr: "Résistance thermique", en: "Thermal resistance", de: "Wärmewiderstand", ru: "Тепловое сопротивление", zh: "热阻", sentence: "Ajouter un calorifuge augmente la résistance thermique radiale." },
+      { ar: "معامل انتقال الحرارة الإجمالي", unit: "U (W/(m²·K))", fr: "Coefficient global d'échange", en: "Overall heat transfer coeff.", de: "Wärmedurchgangskoeffizient", ru: "Коэффициент теплопередачи", zh: "总传热系数", sentence: "L'encrassement réduit le coefficient global d'échange dans l'échangeur." },
+      { ar: "رقم نوسلت", unit: "Nu (-)", fr: "Nombre de Nusselt", en: "Nusselt number", de: "Nusselt-Zahl", ru: "Число Нуссельта", zh: "努塞尔数", sentence: "Le nombre de Nusselt caractérise l'intensité du transfert convectif." },
+      { ar: "رقم برانتل", unit: "Pr (-)", fr: "Nombre de Prandtl", en: "Prandtl number", de: "Prandtl-Zahl", ru: "Число Прандтля", zh: "普朗特数", sentence: "Le nombre de Prandtl relie les épaisseurs des couches limites dynamique et thermique." },
+      { ar: "الموصلية الحرارية", unit: "k (W/(m·K))", fr: "Conductivité thermique", en: "Thermal conductivity", de: "Wärmeleitfähigkeit", ru: "Теплопроводность", zh: "导热系数", sentence: "Une faible conductivité thermique limite les pertes vers l'extérieur." },
+      { ar: "الحالة المستقرة", unit: "∂T/∂t = 0", fr: "Régime permanent", en: "Steady state", de: "Stationärer Zustand", ru: "Стационарный режим", zh: "稳态", sentence: "En régime permanent, la température en chaque point reste constante." }
+    ];
+
+const edpTerms = [
+  {
+    ar: "معادلة تفاضلية جزئية",
+    unit: "EDP",
+    fr: "Équation aux dérivées partielles",
+    en: "Partial differential equation",
+    de: "Partielle Differentialgleichung",
+    ru: "Дифференциальное уравнение в частных производных",
+    zh: "偏微分方程",
+    sentence: "Une EDP fait intervenir une fonction inconnue de plusieurs variables et ses dérivées partielles."
+  },
+  {
+    ar: "رتبة المعادلة",
+    unit: "Ordre",
+    fr: "Ordre d'une EDP",
+    en: "Order of a PDE",
+    de: "Ordnung einer DGL",
+    ru: "Порядок уравнения",
+    zh: "方程阶数",
+    sentence: "L'ordre d'une EDP correspond à l'ordre maximal des dérivées partielles présentes."
+  },
+  {
+    ar: "الخطية",
+    unit: "Linéarité",
+    fr: "Linéarité",
+    en: "Linearity",
+    de: "Linearität",
+    ru: "Линейность",
+    zh: "线性",
+    sentence: "Une EDP est linéaire si u et ses dérivées apparaissent à la puissance 1 sans produit entre elles."
+  },
+  {
+    ar: "الجزء الرئيسي",
+    unit: "a, b, c",
+    fr: "Partie principale",
+    en: "Principal part",
+    de: "Hauptteil",
+    ru: "Главная часть",
+    zh: "主部",
+    sentence: "La partie principale d'ordre 2 gouverne la classification locale de l'EDP."
+  },
+  {
+    ar: "المميز",
+    unit: "Δ = b² - ac",
+    fr: "Discriminant",
+    en: "Discriminant",
+    de: "Diskriminante",
+    ru: "Дискриминант",
+    zh: "判别式",
+    sentence: "Le signe de Δ = b² - ac classe les EDP linéaires du second ordre à deux variables."
+  },
+  {
+    ar: "إهليلجي",
+    unit: "Δ < 0",
+    fr: "Elliptique",
+    en: "Elliptic",
+    de: "Elliptisch",
+    ru: "Эллиптический",
+    zh: "椭圆型",
+    sentence: "Les EDP elliptiques modélisent généralement des états d'équilibre stationnaires."
+  },
+  {
+    ar: "مكافئ",
+    unit: "Δ = 0",
+    fr: "Parabolique",
+    en: "Parabolic",
+    de: "Parabolisch",
+    ru: "Параболический",
+    zh: "抛物型",
+    sentence: "Les EDP paraboliques décrivent des phénomènes dissipatifs comme la diffusion thermique."
+  },
+  {
+    ar: "زائدي",
+    unit: "Δ > 0",
+    fr: "Hyperbolique",
+    en: "Hyperbolic",
+    de: "Hyperbolisch",
+    ru: "Гиперболический",
+    zh: "双曲型",
+    sentence: "Les EDP hyperboliques gouvernent la propagation d'ondes et de vibrations."
+  },
+  {
+    ar: "نوع مختلط",
+    unit: "Mixte",
+    fr: "Type mixte",
+    en: "Mixed type",
+    de: "Gemischter Typ",
+    ru: "Смешанный тип",
+    zh: "混合型",
+    sentence: "Le type d'une équation mixte peut changer selon la position (x, y)."
+  },
+  {
+    ar: "اللابلاسيان",
+    unit: "Δ (∇²)",
+    fr: "Laplacien",
+    en: "Laplacian",
+    de: "Laplace-Operator",
+    ru: "Лапласиан",
+    zh: "拉普拉斯算子",
+    sentence: "Le Laplacien est la somme des dérivées partielles secondes spatiales."
+  },
+  {
+    ar: "الانتشارية الحرارية",
+    unit: "α (m²/s)",
+    fr: "Diffusivité thermique",
+    en: "Thermal diffusivity",
+    de: "Temperaturleitfähigkeit",
+    ru: "Температуропроводность",
+    zh: "热扩散率",
+    sentence: "La diffusivité thermique α = k / (ρ·c) contrôle la vitesse de diffusion de la chaleur."
+  },
+  {
+    ar: "الموصلية الحرارية",
+    unit: "k (W/(m·K))",
+    fr: "Conductivité thermique",
+    en: "Thermal conductivity",
+    de: "Wärmeleitfähigkeit",
+    ru: "Теплопроводность",
+    zh: "导热系数",
+    sentence: "La conductivité thermique caractérise l'aptitude d'un milieu à conduire la chaleur."
+  },
+  {
+    ar: "الشرط الابتدائي",
+    unit: "t = 0",
+    fr: "Condition initiale",
+    en: "Initial condition",
+    de: "Anfangsbedingung",
+    ru: "Начальное условие",
+    zh: "初始条件",
+    sentence: "La condition initiale fixe l'état du système à l'instant t = 0."
+  },
+  {
+    ar: "الشروط الحدية",
+    unit: "∂D",
+    fr: "Conditions aux limites",
+    en: "Boundary conditions",
+    de: "Randbedingungen",
+    ru: "Граничные условия",
+    zh: "边界条件",
+    sentence: "Les conditions aux limites décrivent l'interaction du domaine avec son contour."
+  },
+  {
+    ar: "شرط ديراكليه",
+    unit: "u = u₀",
+    fr: "Condition de Dirichlet",
+    en: "Dirichlet condition",
+    de: "Dirichlet-Randbedingung",
+    ru: "Условие Дирихле",
+    zh: "狄利克雷边界条件",
+    sentence: "La condition de Dirichlet impose directement la valeur de la fonction sur la frontière."
+  },
+  {
+    ar: "شرط نيومان",
+    unit: "∂u/∂n = f",
+    fr: "Condition de Neumann",
+    en: "Neumann condition",
+    de: "Neumann-Randbedingung",
+    ru: "Условие Неймана",
+    zh: "诺伊曼边界条件",
+    sentence: "Une paroi thermiquement isolée correspond à une condition de Neumann homogène."
+  },
+  {
+    ar: "شرط روبن",
+    unit: "a∂u/∂n + bu = g",
+    fr: "Condition de Robin",
+    en: "Robin condition",
+    de: "Robin-Randbedingung",
+    ru: "Условие Робена",
+    zh: "罗宾边界条件",
+    sentence: "La convection thermique sur une frontière se modélise par une condition de Robin."
+  },
+  {
+    ar: "جريان كموني",
+    unit: "V = ∇φ",
+    fr: "Écoulement potentiel",
+    en: "Potential flow",
+    de: "Potentialströmung",
+    ru: "Потенциальное течение",
+    zh: "势流",
+    sentence: "Pour un écoulement irrotationnel et incompressible, le potentiel vérifie Δφ = 0."
+  },
+  {
+    ar: "المؤثر ثنائي التوافق",
+    unit: "Δ² = Δ(Δ)",
+    fr: "Opérateur biharmonique",
+    en: "Biharmonic operator",
+    de: "Biharmonischer Operator",
+    ru: "Бигармонический оператор",
+    zh: "双调和算子",
+    sentence: "L'opérateur biharmonique intervient dans la flexion des plaques minces."
+  },
+  {
+    ar: "معادلة النقل",
+    unit: "∂θ/∂t + V∂θ/∂l = 0",
+    fr: "Équation d'advection",
+    en: "Advection equation",
+    de: "Advektionsgleichung",
+    ru: "Уравнение переноса",
+    zh: "平流方程",
+    sentence: "L'équation de transport décrit le déplacement d'une grandeur à vitesse V."
+  }
+];
+terms.push(...edpTerms);
+
+    function playTermAudio(idx) {
+      const t = terms[idx];
+      if (!t) return;
+      stopAllSpeech();
+      if (t.audio && /^https?:\/\//i.test(t.audio)) {
+        activeAudio = new Audio(t.audio);
+        activeAudio.play().catch(() => {});
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        showToast("المتصفح لا يدعم النطق الصوتي.");
+        return;
+      }
+      const langMap = { fr: "fr-FR", en: "en-US", de: "de-DE", ru: "ru-RU", zh: "zh-CN", ar: "ar-SA" };
+      const targetLang = currentLang === "ar" ? "fr" : currentLang;
+      const utter = new SpeechSynthesisUtterance(t[targetLang] || t.fr || t.en);
+      utter.lang = langMap[targetLang] || "fr-FR";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    const formulasData = [
+      { category: "fluids", badge: "ميكانيك الموائع", title: "رقم رينولدز (Reynolds Number)", eq: "Re = (ρ · v · D) / μ", vars: ["ρ: الكثافة (kg/m³)", "v: سرعة الجريان (m/s)", "D: القطر الداخلي (m)", "μ: اللزوجة الديناميكية (Pa·s)"] },
+      { category: "pipelines", badge: "الأنابيب والمحروقات", title: "معادلة دارسي-فايسباخ (Darcy-Weisbach)", eq: "ΔP = f · (L / D) · (ρ · v² / 2)", vars: ["f: معامل الاحتكاك (لادبعدي)", "L: طول الأنبوب (m)", "ΔP: هبوط الضغط (Pa)"] },
+      { category: "pipelines", badge: "الأنابيب والمحروقات", title: "صافي السحب الموجب المتاح (NPSHa)", eq: "NPSHa = (P_s - P_vap) / (ρ · g) + z_s - h_f", vars: ["P_s: ضغط السحب (Pa)", "P_vap: ضغط التبخر (Pa)", "h_f: فواقد السحب (m)"] },
+      { category: "heat", badge: "النقل الحراري", title: "قانون فورييه للتوصيل (Fourier)", eq: "q = -k · (dT / dx)", vars: ["q: التدفق الحراري (W/m²)", "k: الموصلية الحرارية (W/(m·K))", "dT/dx: التدرج الحراري (K/m)"] },
+      { category: "heat", badge: "النقل الحراري", title: "قانون نيوتن للتبريد (الحمل)", eq: "Q̇ = h · A · (Ts - T∞)", vars: ["h: معامل الحمل (W/(m²·K))", "A: مساحة التبادل (m²)", "Ts, T∞: حرارة السطح والمائع (K)"] },
+      { category: "heat", badge: "النقل الحراري", title: "قانون ستيفان-بولتزمان (الإشعاع)", eq: "E = ε · σ · T⁴", vars: ["ε: الانبعاثية (0–1)", "σ: 5.67 × 10⁻⁸ W/(m²·K⁴)", "T: الحرارة المطلقة (K)"] }
+    ];
+
+    const edpFormulas = [
+      {
+        category: "numerical",
+        badge: "Numerical Methods • تصنيف",
+        title: "المميز لتصنيف EDP (Discriminant)",
+        eq: "Δ = b² - a·c",
+        vars: [
+          "Δ < 0: إهليلجي (Elliptique)",
+          "Δ = 0: مكافئ (Parabolique)",
+          "Δ > 0: زائدي (Hyperbolique)"
+        ]
+      },
+      {
+        category: "heat",
+        badge: "Numerical Methods • الحرارة",
+        title: "معادلة الحرارة (Heat Equation)",
+        eq: "∂T/∂t = α · ΔT   (α = k / (ρ·c))",
+        vars: [
+          "T: درجة الحرارة (K أو °C)",
+          "α: الانتشارية الحرارية (m²/s)",
+          "k: الموصلية الحرارية (W/(m·K))",
+          "ρ, c: الكثافة والسعة الحرارية الكتلية"
+        ]
+      },
+      {
+        category: "numerical",
+        badge: "Numerical Methods • الموجات",
+        title: "معادلة الموجات (Wave Equation)",
+        eq: "∂²z/∂t² = c² · Δz   (c² = T / ρ)",
+        vars: [
+          "z: الإزاحة العمودية للغشاء أو الوتر",
+          "c: سرعة انتشار الموجة (m/s)",
+          "T: الشد، ρ: الكتلة السطحية"
+        ]
+      },
+      {
+        category: "numerical",
+        badge: "Numerical Methods • توازن",
+        title: "معادلة لابلاس (Laplace Equation)",
+        eq: "Δφ = 0",
+        vars: [
+          "φ: الكمون (حراري، كهربائي، أو سرعة)",
+          "تمثل حالة توازن مستقرة دون مصادر"
+        ]
+      },
+      {
+        category: "numerical",
+        badge: "Numerical Methods • مصادر",
+        title: "معادلة بواسون (Poisson Equation)",
+        eq: "Δφ = f   (أو Δφ = -ρ_e / ε)",
+        vars: [
+          "f: حد المصدر أو الكثافة الحجمية للشحنة ρ_e",
+          "ε: السماحية الكهربائية للوسط"
+        ]
+      },
+      {
+        category: "fluids",
+        badge: "ميكانيك الموائع",
+        title: "الاستمرارية (عدم الانضغاط)",
+        eq: "∂u/∂x + ∂v/∂y = 0",
+        vars: [
+          "u, v: مركبتا السرعة الأفقية والرأسية",
+          "تعبر عن حفظ الكتلة في مائع غير قابل للانضغاط"
+        ]
+      },
+      {
+        category: "fluids",
+        badge: "ميكانيك الموائع",
+        title: "معادلة برنولي (الكمونية)",
+        eq: "∂φ/∂t + ½(u² + v²) + P/ρ + g·y = 0",
+        vars: [
+          "P: الضغط، ρ: الكثافة، g: تسارع الجاذبية",
+          "في الجريان المستقر: ½V² + P/ρ + gy = const"
+        ]
+      },
+      {
+        category: "numerical",
+        badge: "Numerical Methods • التلغراف",
+        title: "معادلة التلغراف (المثالية)",
+        eq: "V_tt = c² · V_xx   (c = 1 / √(L·C))",
+        vars: [
+          "V(x,t): الجهد على خط النقل",
+          "L, C: المحاثة والسعة لكل وحدة طول"
+        ]
+      },
+      {
+        category: "numerical",
+        badge: "Numerical Methods • الصفائح",
+        title: "انحناء صفيحة رقيقة (Biharmonic)",
+        eq: "D · Δ²z = q",
+        vars: [
+          "Δ²z = Δ(Δz): المؤثر ثنائي التوافق",
+          "D: الجساءة الانحنائية للصفيحة",
+          "q: الحمل الموزع المنتظم"
+        ]
+      },
+      {
+        category: "heat",
+        badge: "Numerical Methods • النقل",
+        title: "معادلة النقل / الإدمصاص (Advection)",
+        eq: "∂θ/∂t + V · ∂θ/∂l = 0",
+        vars: [
+          "θ(t,l): حرارة أو تركيز المائع على طول المحور l",
+          "V: سرعة انتقال ثابتة (الحل العام: F(l - Vt))"
+        ]
+      }
+    ];
+    formulasData.push(...edpFormulas);
+
+    function renderFormulas() {
+      const grid = document.getElementById("formulasGrid");
+      const q = (document.getElementById("formulaSearch")?.value || "").trim().toLowerCase();
+      const cat = document.getElementById("formulaCategory")?.value || "all";
+      const list = formulasData.filter(f => {
+        const okCat = cat === "all" || f.category === cat;
+        const hay = `${f.title} ${f.eq} ${f.vars.join(" ")}`.toLowerCase();
+        return okCat && (!q || hay.includes(q));
+      });
+      grid.innerHTML = list.map(f => `
+        <article class="card">
+          <div class="card-top">
+            <span class="term-title">${escapeHtml(f.title)}</span>
+            <span class="term-unit">${escapeHtml(f.badge)}</span>
+          </div>
+          <div class="er-formula-eq">${escapeHtml(f.eq)}</div>
+          <ul class="er-formula-vars">${f.vars.map(v => `<li>${escapeHtml(v)}</li>`).join("")}</ul>
+          <button type="button" class="btn btn-outline copy-eq-btn" data-eq="${escapeHtml(f.eq)}">نسخ المعادلة</button>
+        </article>
+      `).join("") || `<p style="color:var(--muted)">لا توجد معادلات مطابقة للبحث.</p>`;
+    }
+
+    document.getElementById("formulaSearch").addEventListener("input", renderFormulas);
+    document.getElementById("formulaCategory").addEventListener("change", renderFormulas);
+    document.addEventListener("click", e => {
+      const btn = e.target.closest(".copy-eq-btn");
+      if (!btn) return;
+      copyTextSafe(btn.dataset.eq || "", () => showToast("تم نسخ المعادلة ✓"));
+    });
+
+    function updateReadingProgress() {
+      const sec = document.getElementById("history");
+      const bar = document.getElementById("erReadingProgress");
+      if (!sec || !bar) return;
+      if (!sec.classList.contains("active")) { bar.style.width = "0%"; return; }
+      const rect = sec.getBoundingClientRect();
+      const viewH = window.innerHeight || document.documentElement.clientHeight;
+      const total = Math.max(rect.height - viewH, 1);
+      const current = Math.min(Math.max(-rect.top, 0), total);
+      bar.style.width = `${((current / total) * 100).toFixed(1)}%`;
+    }
+    window.addEventListener("scroll", updateReadingProgress, { passive: true });
+
+    const langNames = { ar: "العربية", fr: "Français", en: "English", de: "Deutsch", ru: "Русский", zh: "中文" };
+    let currentLang = "ar";
+    let activeLangs = new Set(["ar", "fr", "en", "de", "ru", "zh"]);
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      safeStorageSet(localStorage, "engiready_theme", theme);
+      document.querySelectorAll("[data-theme-btn]").forEach(b => b.classList.toggle("active", b.dataset.themeBtn === theme));
+    }
+    document.querySelectorAll("[data-theme-btn]").forEach(btn => btn.addEventListener("click", () => setTheme(btn.dataset.themeBtn)));
+    const savedTheme = safeStorageGet(localStorage, "engiready_theme");
+    if (savedTheme) setTheme(savedTheme);
+
+    let currentShareText = "";
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function openShareModal(title, text) {
+      const rawUrl = window.location.href;
+      const url = /^https?:/i.test(rawUrl) ? rawUrl : "https://engiready.app";
+      currentShareText = `${text}\n${url}`;
+      document.getElementById("shareModalTitle").textContent = title;
+      document.getElementById("sharePreview").textContent = currentShareText;
+
+      const encText = encodeURIComponent(text);
+      const encUrl = encodeURIComponent(url);
+      const encFull = encodeURIComponent(currentShareText);
+
+      document.getElementById("shareWhatsApp").href = `https://wa.me/?text=${encFull}`;
+      document.getElementById("shareTelegram").href = `https://t.me/share/url?url=${encUrl}&text=${encText}`;
+      document.getElementById("shareLinkedIn").href = `https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}`;
+      document.getElementById("shareX").href = `https://twitter.com/intent/tweet?text=${encText}&url=${encUrl}`;
+      document.getElementById("shareFacebook").href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+
+      if (navigator.share && /^https?:/i.test(rawUrl)) {
+        navigator.share({ title, text, url: rawUrl }).catch(() => {
+          document.getElementById("shareModal").classList.add("open");
+        });
+      } else {
+        document.getElementById("shareModal").classList.add("open");
+      }
+    }
+
+    document.getElementById("btnShareSite").addEventListener("click", () => {
+      const s = uiStrings[currentLang];
+      openShareModal(s.shareSiteTitle, s.shareSiteText);
+    });
+    document.getElementById("closeShareModal").addEventListener("click", () => document.getElementById("shareModal").classList.remove("open"));
+    document.getElementById("shareModal").addEventListener("click", e => { if (e.target.id === "shareModal") e.target.classList.remove("open"); });
+    document.getElementById("copyShareBtn").addEventListener("click", () => {
+      copyTextSafe(currentShareText, () => showToast(uiStrings[currentLang].copied));
+    });
+
+    function shareTerm(idx) {
+      const t = terms[idx];
+      if (!t) return;
+      const s = uiStrings[currentLang];
+      const text = `📘 EngiReady | ${t.ar} (${t.unit})\n• FR: ${t.fr}\n• EN: ${t.en}\n• DE: ${t.de}\n• RU: ${t.ru}\n• ZH: ${t.zh}\n💬 ${t.sentence}`;
+      openShareModal(s.shareTermTitle, text);
+    }
+
+    function renderTerms(filter = "") {
+      const grid = document.getElementById("termsGrid");
+      const q = filter.trim().toLowerCase();
+      const filtered = terms.map((t, i) => ({ t, i })).filter(({ t }) =>
+        [t.ar, t.unit, t.fr, t.en, t.de, t.ru, t.zh].some(v => v.toLowerCase().includes(q))
+      );
+
+      grid.innerHTML = filtered.map(({ t, i }) => {
+        const rows = [...activeLangs].map(l => `
+          <div class="lang-row">
+            <span class="lang-label">${escapeHtml(langNames[l])}</span>
+            <span class="lang-val" style="direction:${l === "ar" ? "rtl" : "ltr"};text-align:${l === "ar" ? "right" : "left"};">${escapeHtml(t[l])}</span>
+          </div>
+        `).join("");
+        const mediaHtml = t.image && /^https?:\/\//i.test(t.image)
+          ? `<div class="term-media"><img src="${escapeHtml(t.image)}" alt="${escapeHtml(t.ar)}" loading="lazy" /></div>`
+          : (t.svg ? `<div class="term-media">${t.svg}</div>` : "");
+        return `
+          <article class="card">
+            <div class="card-top">
+              <span class="term-title">${escapeHtml(t[currentLang] || t.ar)}</span>
+              <div class="term-unit-wrap">
+                <span class="term-unit">${escapeHtml(t.unit)}</span>
+                <button class="audio-term-btn" onclick="playTermAudio(${i})" title="استماع للنطق">🔊</button>
+                <button class="share-term-btn" onclick="shareTerm(${i})" title="${escapeHtml(uiStrings[currentLang].shareTermTitle)}">↗</button>
+              </div>
+            </div>
+            ${mediaHtml}
+            <div>${rows}</div>
+            <div class="field-sentence"><bdi dir="ltr">${escapeHtml(t.sentence)}</bdi></div>
+          </article>
+        `;
+      }).join("") || `<p style="color:var(--muted)">${escapeHtml(uiStrings[currentLang].noResults)}</p>`;
+    }
+
+    function renderLibrary() {
+      const s = uiStrings[currentLang];
+      document.getElementById("libraryGrid").innerHTML = libraryItems.map(item => `
+        <div class="card">
+          <div class="card-top">
+            <span class="term-title">${escapeHtml(item.title[currentLang] || item.title.ar)}</span>
+            <span class="term-unit">${escapeHtml(item.unit)}</span>
+          </div>
+          <p style="font-size:0.9rem;color:var(--muted);">${escapeHtml(item.desc[currentLang] || item.desc.ar)}</p>
+          <button class="btn btn-outline pdf-btn-item">${escapeHtml(s.pdfBtn)}</button>
+        </div>
+      `).join("");
+      document.querySelectorAll(".pdf-btn-item").forEach(btn => {
+        btn.addEventListener("click", () => showToast(s.pdfAlert));
+      });
+    }
+
+    function applySiteLanguage(lang) {
+      currentLang = uiStrings[lang] ? lang : "ar";
+      const s = uiStrings[currentLang];
+      document.documentElement.lang = s.lang;
+      document.documentElement.dir = s.dir;
+
+      ["brandSub","lblDark","lblLight","lblRead","lblShare","lblCopy","navLexicon","navScenario","navFormulas","navHistory","navLibrary","navQuiz","lexTitle","lexSub","scTitle","scSub","scPhraseLabel","libTitle","libSub","quizTitle","quizSub","submitQuiz","certHeading","downloadCert","footerMain","footerFeedback","footerLink"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && s[id]) el.textContent = s[id];
+      });
+      document.getElementById("searchInput").placeholder = s.searchPlaceholder;
+      document.getElementById("studentName").placeholder = s.namePlaceholder;
+
+      document.querySelectorAll(".lang-chip").forEach(chip => {
+        chip.classList.toggle("ui-active", chip.dataset.lang === currentLang);
+      });
+
+      renderTerms(document.getElementById("searchInput").value);
+      renderScenarioTabs();
+      renderScenario();
+      renderFormulas();
+      renderLibrary();
+      renderQuiz();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", e => renderTerms(e.target.value));
+    document.querySelectorAll(".lang-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const lang = btn.dataset.lang;
+        if (!activeLangs.has(lang)) {
+          activeLangs.add(lang);
+          btn.classList.add("active");
+        } else if (currentLang === lang && activeLangs.size > 1) {
+          activeLangs.delete(lang);
+          btn.classList.remove("active");
+          applySiteLanguage("ar");
+          return;
+        }
+        applySiteLanguage(lang);
+      });
+    });
+
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopAllSpeech();
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        updateReadingProgress();
+      });
+    });
+
+    const scenarios = [
+      {
+        id: "SC-01", num: "#01", unit: "P_in ≈ P_vap | NPSHa < NPSHr",
+        title: { ar: "تجويف مضخة طاردة مركزية (Cavitation)", fr: "Cavitation d'une pompe centrifuge", en: "Centrifugal Pump Cavitation", de: "Kavitation einer Kreiselpumpe", ru: "Кавитация центробежного насоса", zh: "离心泵气蚀" },
+        situation: {
+          ar: "أثناء تشغيل مضخة نقل خام على الخط الرئيسي، لاحظتَ صدور صوت يشبه «حصى داخل المضخة»، واهتزازاً متزايداً، وهبوطاً مفاجئاً في ضغط الطرد.",
+          fr: "Lors du démarrage d'une pompe de transfert, un bruit de gravier, des vibrations et une chute de pression apparaissent.",
+          en: "During crude transfer operation, gravel-like noise, rising vibration, and discharge pressure drop appear.",
+          de: "Im Betrieb treten Kiesgeräusche, Vibrationen und ein Druckabfall auf der Druckseite auf.",
+          ru: "При работе насоса слышен шум гравия, растет вибрация и падает давление нагнетания.",
+          zh: "输油泵运行时出现类似砂石噪音、振动加剧及出口压力骤降。"
+        },
+        fieldPhrase: "Maintenir un NPSH disponible suffisant pour éviter la cavitation dans la pompe centrifuge.",
+        svg: `<svg width="560" height="140" viewBox="0 0 560 140" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="60" width="160" height="24" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/><text x="100" y="48" fill="#94a3b8" font-size="12" text-anchor="middle">Suction / NPSHa</text><circle cx="135" cy="72" r="4" fill="#7dd3fc" opacity="0.8"/><circle cx="152" cy="68" r="3" fill="#7dd3fc" opacity="0.9"/><circle cx="165" cy="76" r="5" fill="#bae6fd" opacity="0.85"/><circle cx="230" cy="72" r="42" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/><circle cx="230" cy="72" r="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><text x="230" y="132" fill="#f1f5f9" font-size="13" text-anchor="middle">Pump</text><rect x="272" y="60" width="160" height="24" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/><text x="352" y="48" fill="#94a3b8" font-size="12" text-anchor="middle">Discharge / ΔP</text><polygon points="440,56 440,88 475,56 475,88" fill="#0284c7" stroke="#f1f5f9" stroke-width="1.5"/><line x1="457" y1="72" x2="457" y2="38" stroke="#f1f5f9" stroke-width="2"/><line x1="442" y1="38" x2="472" y2="38" stroke="#f1f5f9" stroke-width="2.5"/><rect x="475" y="60" width="65" height="24" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/></svg>`,
+        options: [
+          { key: "A", correct: false, text: { ar: "فتح صمام الطرد لأقصى درجة لزيادة التدفق بسرعة.", fr: "Ouvrir la vanne de refoulement à fond.", en: "Open discharge valve fully.", de: "Druckschieber voll öffnen.", ru: "Полностью открыть напорную задвижку.", zh: "全开出口阀以增大流量。" } },
+          { key: "B", correct: true, text: { ar: "خنق صمام الطرد تدريجياً والتحقق من صمام/فلتر السحب لرفع الـ NPSH المتاح.", fr: "Brider progressivement le refoulement et vérifier l'aspiration/filtre.", en: "Throttle discharge gradually and check suction strainer/valve.", de: "Druckseite drosseln und Saugfilter/Ventil prüfen.", ru: "Прикрыть напор и проверить всас/фильтр.", zh: "逐步关小出口阀并检查吸入管路与过滤器。" } },
+          { key: "C", correct: false, text: { ar: "تجاهل الصوت ومواصلة التشغيل حتى نهاية الوردية.", fr: "Ignorer le bruit jusqu'à la fin du poste.", en: "Ignore noise until shift end.", de: "Geräusch bis Schichtende ignorieren.", ru: "Игнорировать шум до конца смены.", zh: "忽略噪音继续运行到换班。" } }
+        ],
+        feedbackOk: { ar: "إجابة صحيحة! خنق الطرد وفحص السحب يرفعان NPSHa ويوقفان التجويف.", fr: "Correct ! Le bridage et le contrôle aspiration rétablissent le NPSH.", en: "Correct! Throttling and suction checks restore NPSH margin.", de: "Richtig! Drosseln und Saugprüfung erhöhen NPSHa.", ru: "Верно! Прикрытие и проверка всаса устраняют кавитацию.", zh: "正确！节流与检查吸入可恢复汽蚀余量。" },
+        feedbackBad: { ar: "إجراء غير آمن: قد يؤدي إلى تدمير دفاعة المضخة بسرعة.", fr: "Action dangereuse : risque de destruction de la roue.", en: "Unsafe action: risks rapid impeller damage.", de: "Unsicher: Gefahr von Laufradschäden.", ru: "Небезопасно: риск разрушения рабочего колеса.", zh: "不安全操作：可能快速损坏叶轮。" }
+      },
+      {
+        id: "SC-02", num: "#02", unit: "ΔP Drop | P_down ≪ P_up",
+        title: { ar: "هبوط مفاجئ في ضغط خط أنابيب رئيسي", fr: "Chute brutale de pression sur pipeline", en: "Sudden Trunk Pipeline Pressure Drop", de: "Plötzlicher Druckabfall in Hauptleitung", ru: "Резкое падение давления в трубопроводе", zh: "主干管线压力骤降" },
+        situation: {
+          ar: "تلاحظ في SCADA هبوطاً سريعاً في ضغط المقطع الأوسط مع بقاء التدفق الأمامي مرتفعاً.",
+          fr: "Sur SCADA, chute rapide de pression sur le tronçon médian avec débit amont élevé.",
+          en: "SCADA shows a sharp mid-section pressure drop while upstream flow remains high.",
+          de: "SCADA zeigt einen raschen Druckabfall im Mittelabschnitt.",
+          ru: "По SCADA зафиксировано резкое падение давления на участке.",
+          zh: "SCADA 显示中段压力骤降而上游流量仍高。"
+        },
+        fieldPhrase: "Isoler le tronçon suspect et vérifier la chute de pression avant toute remise en charge.",
+        svg: `<svg width="560" height="140" viewBox="0 0 560 140" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="60" width="145" height="24" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/><text x="92" y="48" fill="#94a3b8" font-size="12" text-anchor="middle">Upstream P1</text><polygon points="165,56 165,88 195,56 195,88" fill="#0284c7" stroke="#f1f5f9" stroke-width="1.5"/><rect x="195" y="60" width="170" height="24" fill="#1e3a5f" stroke="#ef4444" stroke-width="2"/><text x="280" y="48" fill="#fca5a5" font-size="12" text-anchor="middle">Suspect ΔP</text><polygon points="274,84 286,84 280,108" fill="#ef4444"/><polygon points="365,56 365,88 395,56 395,88" fill="#0284c7" stroke="#f1f5f9" stroke-width="1.5"/><rect x="395" y="60" width="145" height="24" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/><text x="467" y="48" fill="#94a3b8" font-size="12" text-anchor="middle">Downstream P2</text></svg>`,
+        options: [
+          { key: "A", correct: false, text: { ar: "زيادة سرعة المضخات فوراً.", fr: "Augmenter la vitesse des pompes.", en: "Increase pump speed immediately.", de: "Pumpendrehzahl sofort erhöhen.", ru: "Сразу поднять обороты насосов.", zh: "立即提高泵速。" } },
+          { key: "B", correct: true, text: { ar: "عزل المقطع المشتبه به ومطابقة القراءات مع SCADA والتفتيش.", fr: "Isoler le tronçon et vérifier avec SCADA/inspection.", en: "Isolate suspect section and verify with SCADA/inspection.", de: "Abschnitt absperren und mit SCADA abgleichen.", ru: "Изолировать участок и сверить с SCADA.", zh: "隔离可疑管段并结合 SCADA 核查。" } },
+          { key: "C", correct: false, text: { ar: "إغلاق التخزين دون إشعار.", fr: "Fermer le stockage sans préavis.", en: "Close storage without notice.", de: "Lager ohne Meldung schließen.", ru: "Закрыть резервуары без уведомления.", zh: "未经通知关闭储罐。" } }
+        ],
+        feedbackOk: { ar: "إجابة صحيحة! العزل الموضعي يحد من التسرب والمخاطر.", fr: "Correct ! L'isolement limite la fuite.", en: "Correct! Isolation limits leak escalation.", de: "Richtig! Absperren begrenzt Leckagen.", ru: "Верно! Отсечение снижает риск утечки.", zh: "正确！隔离可限制泄漏扩大。" },
+        feedbackBad: { ar: "إجراء غير آمن: قد يضاعف التسرب أو يسبب مطرقة مائية.", fr: "Dangereux : risque de coup de bélier.", en: "Unsafe: risks higher spill or water hammer.", de: "Unsicher: Druckstoßgefahr.", ru: "Небезопасно: риск гидравлического удара.", zh: "不安全：可能加剧泄漏或产生水锤。" }
+      },
+      {
+        id: "SC-03", num: "#03", unit: "T_brg > T_max | Vib ↑",
+        title: { ar: "ارتفاع حرارة محامل مضخة نقل", fr: "Échauffement des paliers de pompe", en: "Transfer Pump Bearing Overheating", de: "Lagerüberhitzung an Transferpumpe", ru: "Перегрев подшипников насоса", zh: "输油泵轴承过热" },
+        situation: {
+          ar: "حساس الحرارة على كرسي التحميل تجاوز الحد المسموح مع ارتفاع طفيف في الاهتزاز.",
+          fr: "Température palier au-dessus du seuil avec hausse légère des vibrations.",
+          en: "Bearing temperature exceeded limit with slightly elevated vibration.",
+          de: "Lagertemperatur über Grenzwert mit leichter Vibration.",
+          ru: "Температура подшипника превысила норму при росте вибрации.",
+          zh: "轴承温度超限并伴随轻微振动上升。"
+        },
+        fieldPhrase: "Vérifier le niveau d'huile de lubrification et planifier un arrêt contrôlé si la température grimpe.",
+        svg: `<svg width="560" height="140" viewBox="0 0 560 140" xmlns="http://www.w3.org/2000/svg"><rect x="45" y="62" width="120" height="20" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/><text x="105" y="48" fill="#94a3b8" font-size="12" text-anchor="middle">Motor</text><rect x="210" y="44" width="100" height="56" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/><circle cx="260" cy="72" r="18" fill="#1e293b" stroke="#ef4444" stroke-width="2.5"/><text x="260" y="34" fill="#fca5a5" font-size="12" text-anchor="middle">Bearing T ↑</text><rect x="310" y="62" width="120" height="20" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/><text x="370" y="48" fill="#94a3b8" font-size="12" text-anchor="middle">Pump</text></svg>`,
+        options: [
+          { key: "A", correct: false, text: { ar: "رش المحمل بالماء البارد مباشرة.", fr: "Arroser le palier à l'eau froide.", en: "Spray cold water on bearing.", de: "Lager mit Kaltwasser abschrecken.", ru: "Облить подшипник холодной водой.", zh: "直接用冷水喷洒轴承。" } },
+          { key: "B", correct: true, text: { ar: "فحص التزييت وتجهيز التحويل لمضخة احتياط.", fr: "Vérifier la lubrification et basculer sur secours.", en: "Check lubrication and prepare standby switchover.", de: "Schmierung prüfen und Reservepumpe vorbereiten.", ru: "Проверить смазку и подготовить резерв.", zh: "检查润滑并准备切换备用泵。" } },
+          { key: "C", correct: false, text: { ar: "تجاهل الإنذار طالما الضغط ثابت.", fr: "Ignorer l'alarme.", en: "Ignore the alarm.", de: "Alarm ignorieren.", ru: "Игнорировать тревогу.", zh: "忽略报警。" } }
+        ],
+        feedbackOk: { ar: "إجابة صحيحة! التحويل المنظم وفحص التزييت يحميان المحمل.", fr: "Correct ! Contrôle huile et bascule sécurisée.", en: "Correct! Lubrication check and safe switchover.", de: "Richtig! Schmierung und Umschaltung schützen.", ru: "Верно! Контроль смазки и перевод на резерв.", zh: "正确！检查润滑与安全切换可保护轴承。" },
+        feedbackBad: { ar: "إجراء غير آمن: التبريد المفاجئ يسبب صدمة حرارية.", fr: "Dangereux : choc thermique.", en: "Unsafe: thermal shock risk.", de: "Unsicher: Thermoschock.", ru: "Небезопасно: тепловой удар.", zh: "不安全：易引发热冲击。" }
+      },
+      {
+        id: "SC-04", num: "#04", unit: "P_osc ≈ ±ΔP | Cv Unstable",
+        title: { ar: "تذبذب الضغط عند فتح صمام تحكم", fr: "Pompage d'une vanne de régulation", en: "Control Valve Hunting", de: "Regelventil-Schwingen", ru: "Автоколебания регулирующего клапана", zh: "控制阀振荡" },
+        situation: {
+          ar: "تذبذب مستمر في ضغط الخط وتأرجح متكرر في فتحة صمام التحكم.",
+          fr: "Oscillations continues de pression et de position de la vanne.",
+          en: "Continuous line pressure oscillations with valve hunting.",
+          de: "Ständige Druckschwankungen und Ventilpendeln.",
+          ru: "Непрерывные колебания давления и хода клапана.",
+          zh: "管线压力持续波动且控制阀频繁开闭。"
+        },
+        fieldPhrase: "Stabiliser la consigne et vérifier l'alimentation pneumatique de l'actionneur.",
+        svg: `<svg width="560" height="140" viewBox="0 0 560 140" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="60" width="170" height="24" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/><polygon points="195,56 195,88 235,56 235,88" fill="#0284c7" stroke="#f1f5f9" stroke-width="1.5"/><line x1="215" y1="72" x2="215" y2="38" stroke="#f1f5f9" stroke-width="2"/><circle cx="215" cy="28" r="11" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><polyline points="340,72 365,52 390,92 415,55 440,86 465,64 490,78 525,72" fill="none" stroke="#38bdf8" stroke-width="2.5"/></svg>`,
+        options: [
+          { key: "A", correct: true, text: { ar: "تثبيت نقطة الضبط وفحص هواء المشغل والاستجابة.", fr: "Stabiliser la consigne et vérifier l'actionneur.", en: "Stabilize setpoint and check actuator air supply.", de: "Sollwert stabilisieren und Antrieb prüfen.", ru: "Стабилизировать уставку и проверить привод.", zh: "稳定设定值并检查执行机构气源。" } },
+          { key: "B", correct: false, text: { ar: "فصل التحكم الآلي وترك الصمام نصف مفتوح.", fr: "Couper la régulation.", en: "Disable control loop.", de: "Regelung abschalten.", ru: "Отключить регулирование.", zh: "断开自动控制。" } },
+          { key: "C", correct: false, text: { ar: "رفع الضخ لأقصى حد.", fr: "Maximiser le pompage.", en: "Maximize pumping.", de: "Förderung maximieren.", ru: "Максимизировать подачу.", zh: "开至最大泵送。" } }
+        ],
+        feedbackOk: { ar: "إجابة صحيحة! ضبط المشغل يوقف التذبذب.", fr: "Correct ! L'actionneur stabilisé stoppe le pompage.", en: "Correct! Actuator checks stop hunting.", de: "Richtig! Antriebsprüfung dämpft Schwingen.", ru: "Верно! Проверка привода убирает колебания.", zh: "正确！检查执行机构可消除振荡。" },
+        feedbackBad: { ar: "إجراء غير آمن: يزيد إجهاد الأنابيب.", fr: "Dangereux : fatigue des tuyauteries.", en: "Unsafe: increases piping fatigue.", de: "Unsicher: Rohrleitungsbelastung.", ru: "Небезопасно: рост нагрузок.", zh: "不安全：增加管线疲劳。" }
+      }
+    ];
+
+    let activeScenarioIdx = 0;
+
+
+    const edpDailyApplications = [
+      {
+        id: "EDP-APP-01",
+        badge: "حرارة • EDP",
+        title: {
+          ar: "العزل الحراري وتصميم المباني",
+          fr: "Isolation thermique et bâtiment",
+          en: "Thermal insulation & buildings",
+          de: "Wärmedämmung im Bauwesen",
+          ru: "Теплоизоляция зданий",
+          zh: "建筑保温设计"
+        },
+        relatedLaws: "معادلة الحرارة • شروط نيومان وروبن",
+        desc: {
+          ar: "تساعد في اختيار سماكة الجدران والعوازل لتقليل فقدان الحرارة شتاءً أو اكتسابها صيفاً.",
+          fr: "Aide à choisir l'épaisseur des murs et isolants pour limiter les pertes hivernales ou gains estivaux.",
+          en: "Guides wall and insulation thickness choices to cut winter heat loss or summer heat gain.",
+          de: "Hilft bei Wand- und Dämmstärken zur Begrenzung von Wärmeverlusten und -einträgen.",
+          ru: "Помогает подбирать толщину стен и изоляции для снижения теплопотерь.",
+          zh: "指导墙体与保温层厚度选择，减少冬夏热量传递。"
+        }
+      },
+      {
+        id: "EDP-APP-02",
+        badge: "موجات • EDP",
+        title: {
+          ar: "الصوتيات والآلات الموسيقية",
+          fr: "Acoustique et instruments",
+          en: "Acoustics & musical instruments",
+          de: "Akustik & Musikinstrumente",
+          ru: "Акустика и инструменты",
+          zh: "声学与乐器"
+        },
+        relatedLaws: "معادلة الموجات (Hyperbolique)",
+        desc: {
+          ar: "تفسر انتقال الصوت في الغرف واهتزاز أوتار الغيتار أو غشاء الطبل المثبت عند الحواف.",
+          fr: "Explique la propagation du son et la vibration des cordes ou membranes fixées.",
+          en: "Explains sound propagation in rooms and vibration of strings or clamped drumheads.",
+          de: "Erklärt Schallausbreitung und Schwingungen von Saiten oder Membranen.",
+          ru: "Объясняет распространение звука и колебания струн или мембран.",
+          zh: "解释室内声传播以及琴弦或固定鼓膜的振动。"
+        }
+      },
+      {
+        id: "EDP-APP-03",
+        badge: "اتصالات • EDP",
+        title: {
+          ar: "الاتصالات والإنترنت",
+          fr: "Télécommunications et réseaux",
+          en: "Telecoms & internet lines",
+          de: "Nachrichtentechnik & Netze",
+          ru: "Связь и линии передачи",
+          zh: "通信与网络线路"
+        },
+        relatedLaws: "معادلة التلغراف",
+        desc: {
+          ar: "تُستخدم لفهم توهين الإشارة وسرعة انتقالها في خطوط النقل والكوابل.",
+          fr: "Sert à analyser l'atténuation et la vitesse de propagation sur les lignes et câbles.",
+          en: "Helps analyze signal attenuation and propagation speed along transmission lines.",
+          de: "Hilft bei Dämpfung und Ausbreitungsgeschwindigkeit auf Leitungen.",
+          ru: "Помогает оценивать затухание и скорость сигнала в линиях.",
+          zh: "用于分析传输线与电缆中的信号衰减和传播速度。"
+        }
+      },
+      {
+        id: "EDP-APP-04",
+        badge: "بيئة • EDP",
+        title: {
+          ar: "البيئة وجودة الهواء والمياه",
+          fr: "Environnement, air et eau",
+          en: "Environment, air & water quality",
+          de: "Umwelt, Luft- & Wasserqualität",
+          ru: "Экология и качество среды",
+          zh: "环境与空气/水质"
+        },
+        relatedLaws: "معادلات الانتشار والنقل",
+        desc: {
+          ar: "تُقدّر تشتت الملوثات أو الغازات أو المواد الكيميائية في وسط ساكن أو متحرك.",
+          fr: "Estime la dispersion de polluants, gaz ou réactifs en milieu fixe ou mobile.",
+          en: "Estimates dispersion of pollutants, gases, or chemicals in static or moving media.",
+          de: "Schätzt die Ausbreitung von Schadstoffen in ruhenden oder strömenden Medien ab.",
+          ru: "Оценивает рассеивание примесей в неподвижной или движущейся среде.",
+          zh: "估算污染物、气体或化学物质在静止或流动介质中的扩散。"
+        }
+      },
+      {
+        id: "EDP-APP-05",
+        badge: "موائع • EDP",
+        title: {
+          ar: "السباكة وشبكات المياه والتهوية",
+          fr: "Réseaux d'eau et ventilation",
+          en: "Plumbing, water & HVAC",
+          de: "Sanitär-, Wasser- & Lüftungsnetze",
+          ru: "Водоснабжение и вентиляция",
+          zh: "给排水与通风网络"
+        },
+        relatedLaws: "الاستمرارية + برنولي",
+        desc: {
+          ar: "تساعد في فهم تغير الضغط والسرعة داخل الأنابيب والمجاري.",
+          fr: "Aide à comprendre les variations de pression et de vitesse dans les conduites.",
+          en: "Helps track pressure and velocity changes inside pipes and ducts.",
+          de: "Hilft beim Verständnis von Druck- und Geschwindigkeitsänderungen in Rohren.",
+          ru: "Помогает анализировать изменения давления и скорости в трубах.",
+          zh: "帮助理解管道与风道内的压力及流速变化。"
+        }
+      },
+      {
+        id: "EDP-APP-06",
+        badge: "هياكل • EDP",
+        title: {
+          ar: "الهندسة الإنشائية والإلكترونيات",
+          fr: "Structures et électronique",
+          en: "Structures & electronics",
+          de: "Statik & Elektronik",
+          ru: "Конструкции и электроника",
+          zh: "结构工程与电子学"
+        },
+        relatedLaws: "لابلاس • بواسون • الصفائح",
+        desc: {
+          ar: "تُستعمل في دراسة توزيع المجالات الكهربائية والحرارية وتحمل الألواح للأحمال.",
+          fr: "Utilisée pour les champs électriques/thermiques et la flexion des plaques sous charge.",
+          en: "Used for electric/thermal field distributions and plate deflection under loads.",
+          de: "Für elektrische/thermische Felder sowie Plattenbiegung unter Last.",
+          ru: "Применяется для электрических/тепловых полей и изгиба пластин.",
+          zh: "用于电场/热场分布以及载荷下薄板的弯曲分析。"
+        }
+      }
+    ];
+    function renderEdpApplications() {
+      const grid = document.getElementById("edpAppsGrid");
+      if (!grid) return;
+      grid.innerHTML = edpDailyApplications.map(app => `
+        <article class="card">
+          <div class="card-top">
+            <span class="term-title">${escapeHtml(app.title[currentLang] || app.title.ar)}</span>
+            <span class="term-unit">${escapeHtml(app.badge)}</span>
+          </div>
+          <p style="font-size:0.9rem;color:var(--text);">${escapeHtml(app.desc[currentLang] || app.desc.ar)}</p>
+          <div class="field-sentence">
+            <span style="color:var(--muted);font-size:0.78rem;display:block;margin-bottom:0.15rem;">${escapeHtml(app.id)}</span>
+            <span>${escapeHtml(app.relatedLaws)}</span>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderScenarioTabs() {
+      const s = uiStrings[currentLang];
+      const wrap = document.getElementById("scenarioTabs");
+      wrap.innerHTML = scenarios.map((sc, i) => `
+        <button class="scenario-chip ${i === activeScenarioIdx ? "active" : ""}" data-idx="${i}">
+          ${escapeHtml(s.scCodePrefix)} ${escapeHtml(sc.num)}
+        </button>
+      `).join("");
+      wrap.querySelectorAll(".scenario-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeScenarioIdx = Number(btn.dataset.idx);
+          renderScenarioTabs();
+          renderScenario();
+        });
+      });
+    }
+
+    function renderScenario() {
+      const s = uiStrings[currentLang];
+      const sc = scenarios[activeScenarioIdx];
+      if (!sc) return;
+      const titleText = sc.title[currentLang] || sc.title.ar;
+      document.getElementById("scenarioTitle").textContent = `${s.scCodePrefix} ${sc.num}: ${titleText}`;
+      document.getElementById("scenarioUnit").textContent = sc.unit;
+      document.getElementById("scenarioDesc").textContent = sc.situation[currentLang] || sc.situation.ar;
+      document.getElementById("scenarioPhrase").textContent = sc.fieldPhrase;
+
+      const svgWrap = document.getElementById("scenarioSvg");
+      svgWrap.style.display = "block";
+      svgWrap.innerHTML = sc.svg;
+
+      const optsWrap = document.getElementById("scenarioOptions");
+      const fb = document.getElementById("scenarioFeedback");
+      fb.style.display = "none";
+
+      optsWrap.innerHTML = sc.options.map(opt => `
+        <button class="opt-btn" data-correct="${opt.correct}">${escapeHtml(opt.key)}) ${escapeHtml(opt.text[currentLang] || opt.text.ar)}</button>
+      `).join("");
+
+      renderEdpApplications();
+      optsWrap.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          optsWrap.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+          const isCorrect = btn.dataset.correct === "true";
+          btn.classList.add(isCorrect ? "correct" : "wrong");
+          fb.style.display = "block";
+          if (isCorrect) {
+            fb.style.background = "rgba(34,197,94,0.15)";
+            fb.style.border = "1px solid #22c55e";
+            fb.textContent = sc.feedbackOk[currentLang] || sc.feedbackOk.ar;
+          } else {
+            fb.style.background = "rgba(239,68,68,0.15)";
+            fb.style.border = "1px solid #ef4444";
+            fb.textContent = sc.feedbackBad[currentLang] || sc.feedbackBad.ar;
+          }
+        });
+      });
+    }
+
+    const quizQuestions = [
+      { q: "أي شرط يضمن تجنّب ظاهرة التجويف (Cavitation) في المضخة؟", opts: ["NPSHa < NPSHr", "NPSHa > NPSHr", "زيادة حرارة السائل عند السحب"], ans: 1 },
+      { q: "ما الترجمة الفرنسية الدقيقة لمصطلح «هبوط الضغط» في الأنابيب؟", opts: ["Perte de charge", "Débit massique", "Viscosité dynamique"], ans: 0 },
+      { q: "ما وحدة قياس معدل التدفق الحجمي في النظام الدولي؟", opts: ["Pa", "m³/s", "kg/m³"], ans: 1 },
+      { q: "عند سماع صوت «حصى» واهتزاز في مضخة، ما الإجراء الأول الأنسب؟", opts: ["فحص خط السحب/الفلتر وخنق صمام الطرد تدريجياً", "فتح صمام الطرد بالكامل فوراً", "تجاهل الصوت حتى نهاية العمل"], ans: 0 },
+      { q: "في الموقف #02 (هبوط مفاجئ في ضغط خط أنابيب رئيسي)، ما الخطوة السليمة؟", opts: ["زيادة سرعة المضخات فوراً", "عزل المقطع المشتبه به ومطابقة القراءات مع SCADA", "إغلاق التخزين دون إشعار"], ans: 1 },
+      { q: "في الموقف #03 (ارتفاع حرارة محامل مضخة)، أي تصرف يُعد صدمة حرارية؟", opts: ["التحويل لمضخة احتياط", "رش المحمل بالماء البارد مباشرة وهو في الخدمة", "مراقبة مستوى زيت التزييت"], ans: 1 },
+      { q: "ما السبب الشائع لتذبذب صمام التحكم (Control Valve Hunting)؟", opts: ["خلل في تغذية هواء المشغل أو عدم استقرار نقطة الضبط", "زيادة قطر الأنبوب", "تغيير لون الشفاه"], ans: 0 },
+      { q: "ما نطاق رقم رينولدز الذي يشير غالباً إلى جريان مضطرب في الأنابيب؟", opts: ["Re < 2000", "Re > 4000", "Re = 0"], ans: 1 },
+      { q: "كيف تتأثر اللزوجة الديناميكية للنفط الخام عند ارتفاع درجة الحرارة؟", opts: ["تنخفض", "تزداد", "تبقى ثابتة دائماً"], ans: 0 },
+      { q: "ما المقابل الإنجليزي لمصطلح «صمام عزل»؟", opts: ["Check valve", "Isolation valve", "Relief valve"], ans: 1 },
+      { q: "ما تعريف التوصيل الحراري (Conduction thermique)؟", opts: ["انتقال الحرارة عبر وسط صلب دون حركة كتلية للمائع", "انتقال الحرارة بالأمواج الكهرومغناطيسية فقط", "تبخر السائل عند السحب"], ans: 0 },
+      { q: "ما وحدة قياس معامل الحمل الحراري (h)؟", opts: ["W/(m·K)", "W/(m²·K)", "K/W"], ans: 1 },
+      { q: "متى يصبح الإشعاع الحراري (Rayonnement) مؤثراً بشكل ملحوظ؟", opts: ["عند درجات الحرارة المرتفعة", "عند الصفر المطلق فقط", "في الأنابيب المدفونة تحت الماء فقط"], ans: 0 },
+      { q: "ما رمز التدفق الحراري السطحي (Flux thermique)؟", opts: ["q (W/m²)", "μ (Pa·s)", "Re (-)"], ans: 0 },
+      { q: "ما أثر إضافة طبقة عزل حراري (Calorifuge) على المقاومة الحرارية الشعاعية؟", opts: ["تزيد المقاومة الحرارية", "تُلغي التوصيل تماماً", "تخفض المقاومة الحرارية"], ans: 0 },
+      { q: "ماذا يسبب الترسّب (Encrassement) داخل مبادل حراري؟", opts: ["يخفض معامل انتقال الحرارة الإجمالي (U)", "يرفع كفاءة التبادل تلقائياً", "يمنع الهبوط في الضغط"], ans: 0 },
+      { q: "أي رقم لا بُعدي يصف شدة انتقال الحرارة بالحمل؟", opts: ["رقم نوسلت (Nu)", "رقم ماخ", "رقم فرود"], ans: 0 },
+      { q: "ماذا يربط رقم برانتل (Pr)؟", opts: ["الطبقة الحدية الديناميكية بالطبقة الحدية الحرارية", "الضغط بالقطر", "الكتلة بالزمن"], ans: 0 },
+      { q: "ما الشرط الرياضي للحالة المستقرة (Régime permanent)؟", opts: ["∂T/∂t = 0", "ΔP = 0", "Q = 0"], ans: 0 },
+      { q: "ما المقابل الروسي لمصطلح «التجويف» (Cavitation)؟", opts: ["Кавитация", "Турбулентность", "Диффузия"], ans: 0 }
+    ];
+
+    const edpQuizQuestions = [
+      { q: "ما هي رتبة المعادلة u_xxy + 3u_xx + x·u_yy + u_x + u + c = 0؟", opts: ["الرتبة 2", "الرتبة 3", "الرتبة 1"], ans: 1 },
+      { q: "لماذا تُعد المعادلة u_xx + u·u_x = 0 غير خطية؟", opts: ["لأنها تحتوي على جداء u·u_x", "لأنها تحتوي على مشتقة ثانية", "لأنها لا تحتوي على متغير زمني"], ans: 0 },
+      { q: "ما تعريف المميز Δ لمعادلة EDP خطية من الرتبة الثانية بمتغيرين؟", opts: ["Δ = a² + c²", "Δ = b² - a·c", "Δ = 2b - a - c"], ans: 1 },
+      { q: "أي نوع من المعادلات يوافق الشرط Δ < 0؟", opts: ["إهليلجي (Elliptique)", "مكافئ (Parabolique)", "زائدي (Hyperbolique)"], ans: 0 },
+      { q: "ما نوع معادلة الحرارة u_t - α·u_xx = 0 (مع α > 0)؟", opts: ["إهليلجية", "مكافئة", "زائدية"], ans: 1 },
+      { q: "ما نوع معادلة الموجات u_tt - c²·u_xx = 0؟", opts: ["إهليلجية", "مكافئة", "زائدية"], ans: 2 },
+      { q: "ما نوع معادلة لابلاس u_xx + u_yy = 0؟", opts: ["إهليلجية", "مكافئة", "زائدية"], ans: 0 },
+      { q: "في المعادلة المختلطة x·u_xx + u_yy = 0، متى تكون من النوع الزائدي؟", opts: ["عندما x > 0", "عندما x = 0", "عندما x < 0"], ans: 2 },
+      { q: "ما الذي تصفه المسائل الإهليلجية غالباً من الناحية الفيزيائية؟", opts: ["حالة توازن مستقرة مستقلة عن الزمن", "انتشار الموجات الصوتية فقط", "تسارع الصدمات الهوائية"], ans: 0 },
+      { q: "ما تعريف الانتشارية الحرارية α في معادلة الحرارة؟", opts: ["α = k / (ρ·c)", "α = ρ·c / k", "α = k·ρ·c"], ans: 0 },
+      { q: "ما الشرط الابتدائي في مسألة تطور حراري؟", opts: ["T(0, x, y) = T₀(x, y)", "∂T/∂n = 0 على الحدود", "ΔT = 0 داخل المجال"], ans: 0 },
+      { q: "أي شرط حدي يفرض قيمة الدالة مباشرة على الحدود F = ∂D؟", opts: ["شرط نيومان", "شرط ديراكليه", "شرط روبن"], ans: 1 },
+      { q: "ماذا يمثل الشرط ∂T/∂n = 0 على جدار؟", opts: ["عزلاً حرارياً تاماً (تدفق عمودي معدوم)", "درجة حرارة ثابتة غير صفرية", "جرياناً مضطرباً داخل الجدار"], ans: 0 },
+      { q: "أي شرط حدي يجمع بين قيمة الدالة ومشتقتها العمودية (مثل الحمل الحراري)؟", opts: ["شرط روبن", "شرط ديراكليه فقط", "شرط ابتدائي"], ans: 0 },
+      { q: "كم شرطاً ابتدائياً تحتاج معادلة الموجات ذات الرتبة الثانية في الزمن؟", opts: ["شرطاً واحداً فقط", "شرطين (الموضع الابتدائي والسرعة الابتدائية)", "ثلاثة شروط"], ans: 1 },
+      { q: "ما الفرق الأساسي بين معادلة لابلاس ومعادلة بواسون؟", opts: ["بواسون تتضمن حد مصدر أو شحنة (Δφ = f)", "لابلاس لا تُعرّف في بعدين", "بواسون لا تستخدم اللابلاسيان"], ans: 0 },
+      { q: "ما الذي تعبر عنه معادلة الاستمرارية ∂u/∂x + ∂v/∂y = 0 لمائع غير قابل للانضغاط؟", opts: ["حفظ الكتلة", "حفظ العزم الزاوي", "انعدام الضغط"], ans: 0 },
+      { q: "ما سرعة انتشار الموجة c في معادلة التلغراف المثالية V_tt = c²·V_xx؟", opts: ["c = 1 / √(L·C)", "c = L·C", "c = R / G"], ans: 0 },
+      { q: "ماذا يمثل المؤثر ثنائي التوافق Δ²z في انحناء صفيحة رقيقة؟", opts: ["Δ(Δz) وليس (Δz)²", "(∂z/∂t)²", "∇·z"], ans: 0 },
+      { q: "ما الحل العام لمعادلة النقل ∂θ/∂t + V·∂θ/∂l = 0 بسرعة ثابتة V؟", opts: ["θ(t, l) = F(l - V·t)", "θ(t, l) = F(l + V·t)", "θ(t, l) = V·t / l"], ans: 0 }
+    ];
+    quizQuestions.push(...edpQuizQuestions);
+
+    const quizTr = {
+      fr:`Quelle condition évite la cavitation dans une pompe ?|||Augmenter la température à l'aspiration\nQuel terme désigne la chute de pression dans une conduite ?\nQuelle est l'unité SI du débit volumique ?\nBruit de « cailloux » et vibrations dans une pompe : première action ?|Vérifier l'aspiration/filtre et étrangler progressivement le refoulement|Ouvrir à fond la vanne de refoulement|Ignorer le bruit\nSituation #02 (chute brutale de pression sur une canalisation) : bonne démarche ?|Accélérer les pompes|Isoler le tronçon suspect et recouper avec le SCADA|Fermer le stockage sans prévenir\nSituation #03 (échauffement des paliers) : quel geste provoque un choc thermique ?|Passer sur la pompe de secours|Arroser d'eau froide le palier en service|Surveiller le niveau d'huile\nCause courante du pompage d'une vanne de régulation ?|Défaut d'air à l'actionneur ou consigne instable|Diamètre de conduite plus grand|Changement de couleur des brides\nQuel Reynolds indique généralement un écoulement turbulent ?\nComment évolue la viscosité dynamique du brut quand la température monte ?|Elle diminue|Elle augmente|Elle reste constante\nQuel est l'équivalent anglais de « vanne d'isolement » ?\nQu'est-ce que la conduction thermique ?|Transfert dans un milieu sans mouvement global de matière|Transfert uniquement par ondes électromagnétiques|Vaporisation à l'aspiration\nUnité du coefficient de convection (h) ?\nQuand le rayonnement thermique devient-il important ?|Aux hautes températures|Seulement au zéro absolu|Seulement pour les conduites immergées\nQuel est le symbole du flux thermique surfacique ?\nEffet d'un calorifuge sur la résistance thermique radiale (au-delà du rayon critique) ?|Il l'augmente|Il supprime la conduction|Il la diminue\nQue provoque l'encrassement d'un échangeur ?|Baisse du coefficient global (U)|Hausse automatique du rendement|Suppression de la perte de charge\nQuel nombre adimensionnel caractérise le transfert par convection ?|Nombre de Nusselt (Nu)|Nombre de Mach|Nombre de Froude\nQue relie le nombre de Prandtl (Pr) ?|Couches limites dynamique et thermique|Pression et diamètre|Masse et temps\nCondition mathématique du régime permanent ?\nQuel est le terme russe pour « cavitation » ?\nQuel est l'ordre de l'équation u_xxy + 3u_xx + x·u_yy + u_x + u + c = 0 ?|Ordre 2|Ordre 3|Ordre 1\nPourquoi u_xx + u·u_x = 0 est-elle non linéaire ?|À cause du produit u·u_x|À cause de la dérivée seconde|Absence de variable temporelle\nQuelle est la définition du discriminant Δ pour une EDP linéaire du 2e ordre à 2 variables ?|Δ = a² + c²|Δ = b² - a·c|Δ = 2b - a - c\nQuel type d'EDP correspond à Δ < 0 ?|Elliptique|Parabolique|Hyperbolique\nQuel est le type de l'équation de la chaleur u_t - α·u_xx = 0 (α > 0) ?|Elliptique|Parabolique|Hyperbolique\nQuel est le type de l'équation des ondes u_tt - c²·u_xx = 0 ?|Elliptique|Parabolique|Hyperbolique\nQuel est le type de l'équation de Laplace u_xx + u_yy = 0 ?|Elliptique|Parabolique|Hyperbolique\nDans l'équation mixte x·u_xx + u_yy = 0, quand est-elle hyperbolique ?|Pour x > 0|Pour x = 0|Pour x < 0\nQue décrivent généralement les problèmes elliptiques physiquement ?|Un état d'équilibre stationnaire indépendant du temps|La propagation d'ondes acoustiques uniquement|L'accélération des chocs aériens\nQuelle est la définition de la diffusivité thermique α ?|α = k / (ρ·c)|α = ρ·c / k|α = k·ρ·c\nQuelle est la condition initiale d'un problème d'évolution thermique ?|T(0, x, y) = T₀(x, y)|∂T/∂n = 0 sur le bord|ΔT = 0 dans le domaine\nQuelle condition aux limites impose la valeur de la fonction sur ∂D ?|Condition de Neumann|Condition de Dirichlet|Condition de Robin\nQue représente ∂T/∂n = 0 sur une paroi ?|Isolation thermique parfaite (flux nul)|Température constante non nulle|Écoulement turbulent dans la paroi\nQuelle condition combine valeur de la fonction et dérivée normale (convection) ?|Condition de Robin|Condition de Dirichlet uniquement|Condition initiale\nCombien de conditions initiales faut-il pour l'équation des ondes (2e ordre en temps) ?|Une seule condition|Deux conditions (position et vitesse initiales)|Trois conditions\nQuelle est la différence principale entre Laplace et Poisson ?|Poisson inclut un terme source (Δφ = f)|Laplace n'est pas définie en 2D|Poisson n'utilise pas le Laplacien\nQue traduit ∂u/∂x + ∂v/∂y = 0 pour un fluide incompressible ?|Conservation de la masse|Conservation du moment cinétique|Pression nulle\nQuelle est la vitesse de propagation c dans l'équation des télégraphistes V_tt = c²·V_xx ?|c = 1 / √(L·C)|c = L·C|c = R / G\nQue représente l'opérateur biharmonique Δ²z dans la flexion d'une plaque ?|Δ(Δz) et non (Δz)²|(∂z/∂t)²|∇·z\nQuelle est la solution générale de ∂θ/∂t + V·∂θ/∂l = 0 à vitesse V ?|θ(t, l) = F(l - V·t)|θ(t, l) = F(l + V·t)|θ(t, l) = V·t / l`,
+      en:`Which condition prevents pump cavitation?|||Raising the suction temperature\nWhich French term means pressure drop in pipelines?\nWhat is the SI unit of volumetric flow rate?\nA pump sounds like gravel and vibrates: what is the first action?|Check suction line/strainer and gradually throttle the discharge|Fully open the discharge valve|Ignore the noise\nSituation #02 (sudden pressure drop in a main pipeline): correct step?|Speed up the pumps|Isolate the suspect section and cross-check with SCADA|Shut storage without notice\nSituation #03 (hot pump bearings): which action causes thermal shock?|Switching to the standby pump|Spraying cold water on the bearing in service|Monitoring the oil level\nCommon cause of control valve hunting?|Faulty actuator air supply or unstable setpoint|Larger pipe diameter|A change of flange colour\nWhich Reynolds range usually means turbulent pipe flow?\nHow does crude oil dynamic viscosity change as temperature rises?|It decreases|It increases|It always stays constant\nWhich is the English term for an isolating valve?\nWhat is heat conduction?|Heat transfer through a medium without bulk motion|Transfer by electromagnetic waves only|Vaporisation at suction\nUnit of the convection coefficient (h)?\nWhen does thermal radiation become significant?|At high temperatures|Only at absolute zero|Only in underwater pipes\nWhat is the symbol of heat flux?\nEffect of pipe insulation on radial thermal resistance (beyond the critical radius)?|Increases it|Eliminates conduction|Decreases it\nWhat does fouling in a heat exchanger cause?|Lower overall coefficient (U)|Automatically higher efficiency|No pressure drop\nWhich dimensionless number describes convective heat transfer?|Nusselt number (Nu)|Mach number|Froude number\nWhat does the Prandtl number (Pr) relate?|Velocity and thermal boundary layers|Pressure and diameter|Mass and time\nMathematical condition for steady state?\nWhat is the Russian term for cavitation?\nWhat is the order of u_xxy + 3u_xx + x·u_yy + u_x + u + c = 0?|Order 2|Order 3|Order 1\nWhy is u_xx + u·u_x = 0 nonlinear?|Due to the product u·u_x|Due to the second derivative|No time variable\nWhat is the discriminant Δ for a 2nd-order linear PDE in two variables?|Δ = a² + c²|Δ = b² - a·c|Δ = 2b - a - c\nWhich PDE type corresponds to Δ < 0?|Elliptic|Parabolic|Hyperbolic\nWhat type is the heat equation u_t - α·u_xx = 0 (α > 0)?|Elliptic|Parabolic|Hyperbolic\nWhat type is the wave equation u_tt - c²·u_xx = 0?|Elliptic|Parabolic|Hyperbolic\nWhat type is Laplace's equation u_xx + u_yy = 0?|Elliptic|Parabolic|Hyperbolic\nIn the mixed equation x·u_xx + u_yy = 0, when is it hyperbolic?|When x > 0|When x = 0|When x < 0\nWhat do elliptic problems typically represent physically?|Steady equilibrium independent of time|Acoustic wave propagation only|Aerodynamic shock acceleration\nWhat is the definition of thermal diffusivity α?|α = k / (ρ·c)|α = ρ·c / k|α = k·ρ·c\nWhat is the initial condition of a thermal evolution problem?|T(0, x, y) = T₀(x, y)|∂T/∂n = 0 on boundary|ΔT = 0 inside domain\nWhich boundary condition prescribes the function value on ∂D?|Neumann condition|Dirichlet condition|Robin condition\nWhat does ∂T/∂n = 0 on a wall represent?|Perfect thermal insulation (zero normal flux)|Non-zero constant temperature|Turbulent flow inside the wall\nWhich condition combines function value and normal derivative (convection)?|Robin condition|Dirichlet only|Initial condition\nHow many initial conditions does the 2nd-order wave equation need?|One condition|Two conditions (initial position & velocity)|Three conditions\nWhat is the main difference between Laplace and Poisson equations?|Poisson includes a source term (Δφ = f)|Laplace is undefined in 2D|Poisson omits the Laplacian\nWhat does ∂u/∂x + ∂v/∂y = 0 express for an incompressible fluid?|Mass conservation|Angular momentum conservation|Zero pressure\nWhat is wave speed c in the ideal telegraph equation V_tt = c²·V_xx?|c = 1 / √(L·C)|c = L·C|c = R / G\nWhat does the biharmonic operator Δ²z represent in thin plate bending?|Δ(Δz), not (Δz)²|(∂z/∂t)²|∇·z\nWhat is the general solution of ∂θ/∂t + V·∂θ/∂l = 0 at speed V?|θ(t, l) = F(l - V·t)|θ(t, l) = F(l + V·t)|θ(t, l) = V·t / l`,
+      de:`Welche Bedingung verhindert Kavitation in der Pumpe?|||Erhöhung der Saugtemperatur\nWelcher französische Begriff bedeutet Druckverlust?\nWelche SI-Einheit hat der Volumenstrom?\nEine Pumpe klingt nach Kies und vibriert: erste Maßnahme?|Saugleitung/Filter prüfen und Druckventil langsam drosseln|Druckventil ganz öffnen|Geräusch ignorieren\nSituation #02 (plötzlicher Druckabfall in der Hauptleitung): richtiger Schritt?|Pumpen beschleunigen|Verdächtigen Abschnitt absperren und mit SCADA abgleichen|Lager ohne Meldung schließen\nSituation #03 (heiße Pumpenlager): was verursacht einen Thermoschock?|Auf die Reservepumpe umschalten|Kaltes Wasser auf das laufende Lager spritzen|Ölstand überwachen\nHäufige Ursache für das Pendeln eines Regelventils?|Fehler in der Antriebsluft oder instabiler Sollwert|Größerer Rohrdurchmesser|Andere Flanschfarbe\nWelche Reynolds-Zahl bedeutet meist turbulente Rohrströmung?\nWie ändert sich die Viskosität von Rohöl bei steigender Temperatur?|Sie sinkt|Sie steigt|Sie bleibt immer konstant\nWie heißt das Absperrventil auf Englisch?\nWas ist Wärmeleitung?|Wärmetransport ohne makroskopische Stoffbewegung|Nur durch elektromagnetische Wellen|Verdampfung an der Saugseite\nEinheit des Wärmeübergangskoeffizienten (h)?\nWann wird Wärmestrahlung bedeutend?|Bei hohen Temperaturen|Nur am absoluten Nullpunkt|Nur bei Unterwasserleitungen\nWas ist das Symbol der Wärmestromdichte?\nWirkung einer Rohrdämmung auf den radialen Wärmewiderstand (oberhalb des kritischen Radius)?|Er steigt|Die Leitung verschwindet|Er sinkt\nWas bewirkt Fouling im Wärmetauscher?|Kleineren Wärmedurchgangskoeffizienten (U)|Automatisch höhere Effizienz|Keinen Druckverlust\nWelche dimensionslose Zahl beschreibt den konvektiven Wärmeübergang?|Nusselt-Zahl (Nu)|Mach-Zahl|Froude-Zahl\nWas verknüpft die Prandtl-Zahl (Pr)?|Strömungs- und Temperaturgrenzschicht|Druck und Durchmesser|Masse und Zeit\nMathematische Bedingung für den stationären Zustand?\nWie heißt Kavitation auf Russisch?\nWelche Ordnung hat u_xxy + 3u_xx + x·u_yy + u_x + u + c = 0?|Ordnung 2|Ordnung 3|Ordnung 1\nWarum ist u_xx + u·u_x = 0 nichtlinear?|Wegen des Produkts u·u_x|Wegen der 2. Ableitung|Keine Zeitvariable\nWie lautet die Diskriminante Δ für eine lineare DGL 2. Ordnung in 2 Variablen?|Δ = a² + c²|Δ = b² - a·c|Δ = 2b - a - c\nWelcher Typ gehört zu Δ < 0?|Elliptisch|Parabolisch|Hyperbolisch\nWelcher Typ ist die Wärmeleitungsgleichung u_t - α·u_xx = 0 (α > 0)?|Elliptisch|Parabolisch|Hyperbolisch\nWelcher Typ ist die Wellengleichung u_tt - c²·u_xx = 0?|Elliptisch|Parabolisch|Hyperbolisch\nWelcher Typ ist die Laplace-Gleichung u_xx + u_yy = 0?|Elliptisch|Parabolisch|Hyperbolisch\nWann ist x·u_xx + u_yy = 0 hyperbolisch?|Für x > 0|Für x = 0|Für x < 0\nWas beschreiben elliptische Probleme physikalisch meist?|Stationäres Gleichgewicht ohne Zeitabhängigkeit|Nur Schallausbreitung|Stoßbeschleunigung\nWie ist die Temperaturleitfähigkeit α definiert?|α = k / (ρ·c)|α = ρ·c / k|α = k·ρ·c\nWas ist die Anfangsbedingung eines Wärmeproblems?|T(0, x, y) = T₀(x, y)|∂T/∂n = 0 am Rand|ΔT = 0 im Gebiet\nWelche Randbedingung gibt den Funktionswert auf ∂D vor?|Neumann-Bedingung|Dirichlet-Bedingung|Robin-Bedingung\nWas bedeutet ∂T/∂n = 0 an einer Wand?|Perfekte Wärmedämmung (Fluss 0)|Konstante Temperatur ≠ 0|Turbulenz in der Wand\nWelche Bedingung kombiniert Wert und Normalenableitung (Konvektion)?|Robin-Bedingung|Nur Dirichlet|Anfangsbedingung\nWie viele Anfangsbedingungen braucht die Wellengleichung (2. Ordnung in t)?|Eine Bedingung|Zwei Bedingungen (Ort & Geschwindigkeit)|Drei Bedingungen\nHauptunterschied zwischen Laplace und Poisson?|Poisson enthält Quellterm (Δφ = f)|Laplace nicht in 2D|Poisson ohne Laplace\nWas drückt ∂u/∂x + ∂v/∂y = 0 für inkompressible Fluide aus?|Massenerhaltung|Drehimpulserhaltung|Druck gleich null\nAusbreitungsgeschwindigkeit c bei V_tt = c²·V_xx?|c = 1 / √(L·C)|c = L·C|c = R / G\nWas ist der Biharmonische Operator Δ²z bei Plattenbiegung?|Δ(Δz), nicht (Δz)²|(∂z/∂t)²|∇·z\nAllgemeine Lösung von ∂θ/∂t + V·∂θ/∂l = 0?|θ(t, l) = F(l - V·t)|θ(t, l) = F(l + V·t)|θ(t, l) = V·t / l`,
+      ru:`Какое условие предотвращает кавитацию насоса?|||Повышение температуры на всасывании\nКакой французский термин означает потерю давления?\nЕдиница объёмного расхода в СИ?\nНасос шумит, как будто в нём гравий, и вибрирует: первое действие?|Проверить всасывающую линию/фильтр и плавно прикрыть задвижку на нагнетании|Полностью открыть нагнетание|Не обращать внимания\nСитуация #02 (резкое падение давления в трубопроводе): верный шаг?|Ускорить насосы|Изолировать подозрительный участок и сверить со SCADA|Закрыть резервуары без уведомления\nСитуация #03 (перегрев подшипников): что вызовет тепловой удар?|Переход на резервный насос|Полив работающего подшипника холодной водой|Контроль уровня масла\nЧастая причина колебаний регулирующего клапана?|Неисправность подачи воздуха или нестабильная уставка|Больший диаметр трубы|Смена цвета фланцев\nКакое число Рейнольдса обычно означает турбулентный поток?\nКак меняется вязкость нефти при нагреве?|Уменьшается|Увеличивается|Всегда постоянна\nКак по-английски «запорный клапан»?\nЧто такое теплопроводность?|Перенос тепла без макроскопического движения вещества|Только электромагнитными волнами|Испарение на всасывании\nЕдиница коэффициента теплоотдачи (h)?\nКогда тепловое излучение становится значительным?|При высоких температурах|Только при абсолютном нуле|Только в подводных трубах\nОбозначение плотности теплового потока?\nКак теплоизоляция влияет на радиальное термическое сопротивление (выше критического радиуса)?|Увеличивает|Устраняет теплопроводность|Уменьшает\nЧто вызывают отложения в теплообменнике?|Снижение коэффициента теплопередачи (U)|Рост эффективности|Отсутствие потерь давления\nКакое безразмерное число описывает конвективный теплообмен?|Число Нуссельта (Nu)|Число Маха|Число Фруда\nЧто связывает число Прандтля (Pr)?|Динамический и тепловой пограничные слои|Давление и диаметр|Массу и время\nУсловие стационарного режима?\nКак по-русски «cavitation»?\nКаков порядок уравнения u_xxy + 3u_xx + x·u_yy + u_x + u + c = 0?|2-й порядок|3-й порядок|1-й порядок\nПочему u_xx + u·u_x = 0 нелинейно?|Из-за произведения u·u_x|Из-за второй производной|Нет времени\nДискриминант Δ для линейного УРЧП 2-го порядка от 2 переменных?|Δ = a² + c²|Δ = b² - a·c|Δ = 2b - a - c\nКакой тип соответствует Δ < 0?|Эллиптический|Параболический|Гиперболический\nТип уравнения теплопроводности u_t - α·u_xx = 0 (α > 0)?|Эллиптический|Параболический|Гиперболический\nТип волнового уравнения u_tt - c²·u_xx = 0?|Эллиптический|Параболический|Гиперболический\nТип уравнения Лапласа u_xx + u_yy = 0?|Эллиптический|Параболический|Гиперболический\nКогда смешанное x·u_xx + u_yy = 0 гиперболическое?|При x > 0|При x = 0|При x < 0\nЧто обычно описывают эллиптические задачи?|Стационарное равновесие без времени|Только звук|Ускорение волн\nОпределение температуропроводности α?|α = k / (ρ·c)|α = ρ·c / k|α = k·ρ·c\nНачальное условие задачи теплопереноса?|T(0, x, y) = T₀(x, y)|∂T/∂n = 0 на границе|ΔT = 0 внутри\nКакое условие задаёт значение функции на ∂D?|Условие Неймана|Условие Дирихле|Условие Робена\nЧто означает ∂T/∂n = 0 на стенке?|Идеальная теплоизоляция|Ненулевая температура|Турбулентность\nУсловие, объединяющее значение и производную (конвекция)?|Условие Робена|Только Дирихле|Начальное условие\nСколько начальных условий нужно волновому уравнению?|Одно|Два (положение и скорость)|Три\nГлавное отличие Лапласа от Пуассона?|В Пуассоне есть источник (Δφ = f)|Нет в 2D|Без лапласиана\nЧто выражает ∂u/∂x + ∂v/∂y = 0 для несжимаемой жидкости?|Сохранение массы|Сохранение момента|Нулевое давление\nСкорость c в уравнении телеграфа V_tt = c²·V_xx?|c = 1 / √(L·C)|c = L·C|c = R / G\nБигармонический оператор Δ²z при изгибе пластины?|Δ(Δz), не (Δz)²|(∂z/∂t)²|∇·z\nОбщее решение ∂θ/∂t + V·∂θ/∂l = 0?|θ(t, l) = F(l - V·t)|θ(t, l) = F(l + V·t)|θ(t, l) = V·t / l`,
+      zh:`哪个条件可避免泵发生汽蚀？|||提高吸入温度\n表示管道压降的法语术语是？\n体积流量的国际单位是？\n泵发出类似碎石的声音并振动，首先应？|检查吸入管路/过滤器并逐步关小出口阀|全开出口阀|忽略噪声\n情境#02（主管道压力突降），正确步骤是？|提高泵速|隔离可疑管段并与SCADA核对|不通知就关闭储罐\n情境#03（泵轴承过热），哪种做法会造成热冲击？|切换到备用泵|向运行中的轴承喷冷水|监测润滑油位\n控制阀振荡的常见原因？|执行器气源故障或设定值不稳|管径增大|法兰颜色改变\n哪个雷诺数范围通常表示管内湍流？\n温度升高时原油动力黏度如何变化？|降低|升高|始终不变\n“隔离阀”的英文是？\n什么是热传导？|无宏观物质运动的热量传递|仅靠电磁波传递|吸入端汽化\n对流换热系数(h)的单位？\n热辐射何时变得显著？|高温时|仅在绝对零度|仅在水下管道\n热流密度的符号是？\n保温层对径向热阻有何影响（超过临界半径时）？|增大热阻|完全消除导热|减小热阻\n换热器结垢会导致？|总传热系数(U)下降|效率自动提高|没有压降\n描述对流换热的无量纲数是？|努塞尔数(Nu)|马赫数|弗劳德数\n普朗特数(Pr)联系什么？|速度边界层与热边界层|压力与直径|质量与时间\n稳态的数学条件是？\n“汽蚀”的俄语是？\n方程 u_xxy + 3u_xx + x·u_yy + u_x + u + c = 0 的阶数是？|2阶|3阶|1阶\n为什么 u_xx + u·u_x = 0 是非线性的？|含乘积项 u·u_x|含二阶导数|无时间变量\n二元二阶线性偏微分方程的判别式 Δ 为？|Δ = a² + c²|Δ = b² - a·c|Δ = 2b - a - c\nΔ < 0 对应哪类方程？|椭圆型|抛物型|双曲型\n热传导方程 u_t - α·u_xx = 0 (α > 0) 属于？|椭圆型|抛物型|双曲型\n波动方程 u_tt - c²·u_xx = 0 属于？|椭圆型|抛物型|双曲型\n拉普拉斯方程 u_xx + u_yy = 0 属于？|椭圆型|抛物型|双曲型\n混合方程 x·u_xx + u_yy = 0 在何条件下为双曲型？|x > 0|x = 0|x < 0\n椭圆型问题通常描述什么物理现象？|与时间无关的稳态平衡|仅声波传播|激波加速\n热扩散率 α 的定义是？|α = k / (ρ·c)|α = ρ·c / k|α = k·ρ·c\n热演化问题的初始条件是？|T(0, x, y) = T₀(x, y)|边界 ∂T/∂n = 0|域内 ΔT = 0\n直接在边界 ∂D 上给定函数值的是？|诺伊曼条件|狄利克雷条件|罗宾条件\n壁面 ∂T/∂n = 0 表示？|绝热边界（法向通量为0）|非零恒温|壁内湍流\n结合函数值与法向导数（如对流）的是？|罗宾条件|仅狄利克雷|初始条件\n二阶波动方程需要几个初始条件？|1个|2个（初始位置与速度）|3个\n拉普拉斯方程与泊松方程的主要区别？|泊松含源项 (Δφ = f)|二维无定义|不用拉普拉斯算子\n不可压缩流体 ∂u/∂x + ∂v/∂y = 0 表示？|质量守恒|角动量守恒|压力为零\n理想电报方程 V_tt = c²·V_xx 的波速 c 为？|c = 1 / √(L·C)|c = L·C|c = R / G\n薄板弯曲中双调和算子 Δ²z 表示？|Δ(Δz)，非 (Δz)²|(∂z/∂t)²|∇·z\n输运方程 ∂θ/∂t + V·∂θ/∂l = 0 的通解是？|θ(t, l) = F(l - V·t)|θ(t, l) = F(l + V·t)|θ(t, l) = V·t / l`
+    };
+
+    function getQuiz() {
+      const raw = quizTr[currentLang];
+      if (!raw) return quizQuestions;
+      const rows = raw.split("\n");
+      return quizQuestions.map((item, i) => {
+        const row = rows[i];
+        if (!row) return item;
+        const [q, ...o] = row.split("|");
+        return {
+          q: (q && q.trim()) || item.q,
+          ans: item.ans,
+          opts: item.opts.map((x, k) => (o[k] && o[k].trim()) || x)
+        };
+      });
+    }
+
+    const speechWords = {
+      ar: ["ar-SA", "أصغر من", "أكبر من", "يساوي", "متر مكعب في الثانية", "كيلوغرام على المتر المكعب"],
+      fr: ["fr-FR", "inférieur à", "supérieur à", "égale", "mètres cubes par seconde", "kilogrammes par mètre cube"],
+      en: ["en-US", "less than", "greater than", "equals", "cubic metres per second", "kilograms per cubic metre"],
+      de: ["de-DE", "kleiner als", "größer als", "gleich", "Kubikmeter pro Sekunde", "Kilogramm pro Kubikmeter"],
+      ru: ["ru-RU", "меньше", "больше", "равно", "кубометров в секунду", "килограммов на кубометр"],
+      zh: ["zh-CN", "小于", "大于", "等于", "立方米每秒", "千克每立方米"]
+    };
+
+    if ("speechSynthesis" in window) {
+      speechSynthesis.getVoices();
+      speechSynthesis.addEventListener("voiceschanged", () => speechSynthesis.getVoices());
+    }
+
+    function bestVoice(lang) {
+      const list = speechSynthesis.getVoices().filter(v => v.lang.replace("_", "-").startsWith(lang.slice(0, 2)));
+      const rank = v => (/natural|neural/i.test(v.name) ? 4 : 0) + (/google|online|enhanced|premium/i.test(v.name) ? 2 : 0) + (v.lang === lang ? 1 : 0);
+      return list.sort((a, b) => rank(b) - rank(a))[0];
+    }
+
+    function speakQuestion(i) {
+      if (!("speechSynthesis" in window)) return showToast("🔇");
+      const synth = window.speechSynthesis;
+      const wasSpeaking = synth.speaking;
+      stopAllSpeech();
+      if (wasSpeaking) return;
+      const item = getQuiz()[i];
+      if (!item) return;
+      const [lang, lt, gt, eq, flow, density] = speechWords[currentLang] || speechWords.ar;
+      const clean = t => t.replace(/m³\/s/g, flow).replace(/kg\/m³/g, density)
+        .replace(/</g, ` ${lt} `).replace(/>/g, ` ${gt} `).replace(/=/g, ` ${eq} `)
+        .replace(/[«»“”()#]/g, " ").replace(/[.?!؟。？！]+$/, "");
+      const u = new SpeechSynthesisUtterance([item.q, ...item.opts].map(clean).join(". ... "));
+      u.lang = lang; u.rate = 0.95;
+      const voice = bestVoice(lang);
+      if (voice) u.voice = voice;
+      else showToast("🔇 " + lang);
+      synth.speak(u);
+    }
+
+    let quizGraded = false;
+    let certCode = "";
+
+    function setQuizLang(lang) {
+      stopAllSpeech();
+      applySiteLanguage(lang);
+      if (quizGraded) gradeQuiz({ scroll: false, regenerateCode: false });
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById("quizContainer");
+      document.querySelectorAll("[data-qlang]").forEach(b => b.classList.toggle("active", b.dataset.qlang === currentLang));
+      const saved = {};
+      container.querySelectorAll("input[type='radio']:checked").forEach(inp => { saved[inp.name] = inp.value; });
+
+      container.innerHTML = getQuiz().map((item, idx) => {
+        const name = `q${idx + 1}`;
+        const optsHtml = item.opts.map((opt, oIdx) => {
+          const checked = saved[name] === String(oIdx) ? "checked" : "";
+          return `<label data-opt="${oIdx}"><input type="radio" name="${name}" value="${oIdx}" ${checked}> ${escapeHtml(opt)}</label>`;
+        }).join("");
+        return `
+          <div class="quiz-item" id="qcard_${idx + 1}">
+            <div class="quiz-head">
+              <h4 dir="auto">${idx + 1}. ${escapeHtml(item.q)}</h4>
+              <button type="button" class="icon-btn" onclick="speakQuestion(${idx})" aria-label="🔊">🔊</button>
+              <span class="q-badge" id="qbadge_${idx + 1}"></span>
+            </div>
+            ${optsHtml}
+            <div class="quiz-note" id="qnote_${idx + 1}"></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function gradeQuiz({ scroll = true, regenerateCode = true } = {}) {
+      quizGraded = true;
+      const s = uiStrings[currentLang];
+      const name = document.getElementById("studentName").value.trim() || s.defaultStudent;
+      const questions = getQuiz();
+      const total = questions.length;
+      let score = 0, wrongCount = 0, skippedCount = 0;
+
+      questions.forEach((item, idx) => {
+        const qNum = idx + 1;
+        const card = document.getElementById(`qcard_${qNum}`);
+        const badge = document.getElementById(`qbadge_${qNum}`);
+        const note = document.getElementById(`qnote_${qNum}`);
+        const labels = [...card.querySelectorAll("label")];
+        const picked = card.querySelector(`input[name="q${qNum}"]:checked`);
+
+        card.classList.remove("is-correct", "is-wrong");
+        badge.className = "q-badge";
+        note.style.display = "none";
+        labels.forEach(lbl => lbl.classList.remove("opt-correct", "opt-wrong"));
+
+        if (labels[item.ans]) labels[item.ans].classList.add("opt-correct");
+
+        if (!picked) {
+          skippedCount++;
+          card.classList.add("is-wrong");
+          badge.classList.add("bad");
+          badge.textContent = s.skipBadge;
+          note.style.display = "block";
+          note.textContent = `${s.correctAnsLabel}: ${item.opts[item.ans]}`;
+        } else {
+          const pickedIdx = Number(picked.value);
+          if (pickedIdx === item.ans) {
+            score++;
+            card.classList.add("is-correct");
+            badge.classList.add("ok");
+            badge.textContent = s.okBadge;
+          } else {
+            wrongCount++;
+            card.classList.add("is-wrong");
+            badge.classList.add("bad");
+            badge.textContent = s.badBadge;
+            if (labels[pickedIdx]) labels[pickedIdx].classList.add("opt-wrong");
+            note.style.display = "block";
+            note.textContent = `${s.correctAnsLabel}: ${item.opts[item.ans]}`;
+          }
+        }
+      });
+
+      const summary = document.getElementById("quizSummary");
+      summary.style.display = "flex";
+      summary.innerHTML = `
+        <span class="summary-pill summary-ok">${escapeHtml(s.sumOk)}: ${score}</span>
+        <span class="summary-pill summary-bad">${escapeHtml(s.sumBad)}: ${wrongCount}</span>
+        <span class="summary-pill summary-skip">${escapeHtml(s.sumSkip)}: ${skippedCount}</span>
+      `;
+
+      const pct = (score / total) * 100;
+      const msg = document.getElementById("quizMsg");
+
+      if (pct > 80) {
+        if (regenerateCode || !certCode) {
+          certCode = "ER-HYD-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
+        }
+        msg.style.color = "var(--success)";
+        msg.textContent = s.passMsg(score, total, pct);
+        drawCertificate(name, pct, certCode);
+        document.getElementById("certArea").style.display = "block";
+      } else {
+        msg.style.color = "var(--danger)";
+        msg.textContent = s.failMsg(score, total, pct);
+        document.getElementById("certArea").style.display = "none";
+      }
+
+      if (scroll) summary.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    document.getElementById("submitQuiz").addEventListener("click", () => gradeQuiz({ scroll: true, regenerateCode: true }));
+
+    function drawCertificate(name, pct, code) {
+      const s = uiStrings[currentLang];
+      const canvas = document.getElementById("certCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      const today = new Date().toLocaleDateString("fr-FR");
+
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(24, 24, w - 48, h - 48);
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, 36, w - 72, h - 72);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 36px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.direction = s.dir;
+      ctx.fillText("EngiReady", w / 2, 105);
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "bold 28px Segoe UI, sans-serif";
+      ctx.fillText(s.certTitle, w / 2, 165);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "20px Segoe UI, sans-serif";
+      ctx.fillText(s.certGrant, w / 2, 225);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 40px Segoe UI, sans-serif";
+      ctx.fillText(name, w / 2, 285);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "20px Segoe UI, sans-serif";
+      ctx.fillText(s.certCourse, w / 2, 345);
+
+      ctx.fillStyle = "#22c55e";
+      ctx.font = "bold 22px Segoe UI, sans-serif";
+      ctx.fillText(s.certScore(pct), w / 2, 390);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "16px Segoe UI, sans-serif";
+      ctx.fillText(`Date: ${today}   |   ID: ${code}`, w / 2, 460);
+      ctx.font = "13px Segoe UI, sans-serif";
+      ctx.fillText(s.certNote, w / 2, 490);
+    }
+
+    document.getElementById("downloadCert").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "EngiReady-Certificate.png";
+      link.href = document.getElementById("certCanvas").toDataURL("image/png");
+      link.click();
+    });
+
+    applySiteLanguage("ar");
+
+    // --- بوابة تسجيل الدخول المحلية التجريبية (الصفحة الأولى + 6 لغات) ---
+    const authStrings = {
+      ar: {
+        welcome: "سجّل دخولك أو أنشئ حساباً للدخول إلى المنصة والاطلاع على القاموس والمواقف الميدانية والاختبار.",
+        brandSub: "هندسة نقل وتوزيع المحروقات",
+        btnAccount: "حسابي", modalAccount: "حسابي التجريبي",
+        tabLogin: "دخول", tabRegister: "إنشاء حساب", nameLabel: "الاسم الكامل", emailLabel: "البريد الإلكتروني",
+        passLabel: "كلمة المرور (تجريبية)", submitLogin: "دخول إلى المنصة", submitRegister: "إنشاء الحساب والدخول",
+        demoNote: "وضع محلي تجريبي: تُحفظ الحسابات في المتصفح فقط (localStorage) — لا تستخدم كلمة مرور حقيقية.",
+        errEmpty: "يرجى إدخال البريد الإلكتروني وكلمة المرور.", errName: "يرجى إدخال الاسم الكامل.",
+        errExists: "هذا البريد مسجّل مسبقاً، اختر تبويب «دخول».", errInvalid: "البريد أو كلمة المرور غير صحيحة.",
+        okLogin: "مرحباً بك! تم الدخول إلى المنصة ✓", okRegister: "تم إنشاء حسابك والدخول بنجاح ✓", okLogout: "تم تسجيل الخروج.",
+        profileName: "الاسم:", profileEmail: "البريد:", profileScore: "آخر نتيجة:", logout: "تسجيل الخروج"
+      },
+      fr: {
+        welcome: "Connectez-vous ou créez un compte pour accéder au lexique, aux scénarios terrain et au test.",
+        brandSub: "Transport & Distribution des Hydrocarbures",
+        btnAccount: "Mon compte", modalAccount: "Mon compte démo",
+        tabLogin: "Connexion", tabRegister: "Créer un compte", nameLabel: "Nom complet", emailLabel: "E-mail",
+        passLabel: "Mot de passe (démo)", submitLogin: "Entrer sur la plateforme", submitRegister: "Créer le compte et entrer",
+        demoNote: "Mode local démo : stocké uniquement dans le navigateur (localStorage) — n'utilisez pas de vrai mot de passe.",
+        errEmpty: "Veuillez saisir l'e-mail et le mot de passe.", errName: "Veuillez saisir votre nom complet.",
+        errExists: "Cet e-mail est déjà enregistré.", errInvalid: "E-mail ou mot de passe incorrect.",
+        okLogin: "Bienvenue ! Connexion réussie ✓", okRegister: "Compte créé et connecté ✓", okLogout: "Déconnecté.",
+        profileName: "Nom :", profileEmail: "E-mail :", profileScore: "Dernier score :", logout: "Se déconnecter"
+      },
+      en: {
+        welcome: "Sign in or create an account to enter the platform and access the lexicon, scenarios, and quiz.",
+        brandSub: "Hydrocarbon Transport & Distribution",
+        btnAccount: "My Account", modalAccount: "My Demo Account",
+        tabLogin: "Sign In", tabRegister: "Create Account", nameLabel: "Full Name", emailLabel: "Email",
+        passLabel: "Password (demo)", submitLogin: "Enter Platform", submitRegister: "Create Account & Enter",
+        demoNote: "Local demo mode: saved in this browser only (localStorage) — do not use a real password.",
+        errEmpty: "Please enter email and password.", errName: "Please enter your full name.",
+        errExists: "This email is already registered.", errInvalid: "Invalid email or password.",
+        okLogin: "Welcome! Signed in successfully ✓", okRegister: "Account created & signed in ✓", okLogout: "Signed out.",
+        profileName: "Name:", profileEmail: "Email:", profileScore: "Last score:", logout: "Sign Out"
+      },
+      de: {
+        welcome: "Melden Sie sich an oder erstellen Sie ein Konto, um auf Lexikon, Szenarien und Quiz zuzugreifen.",
+        brandSub: "Transport & Verteilung von Kohlenwasserstoffen",
+        btnAccount: "Konto", modalAccount: "Mein Demo-Konto",
+        tabLogin: "Anmelden", tabRegister: "Konto erstellen", nameLabel: "Vollständiger Name", emailLabel: "E-Mail",
+        passLabel: "Passwort (Demo)", submitLogin: "Plattform betreten", submitRegister: "Konto erstellen & eintreten",
+        demoNote: "Lokaler Demo-Modus: nur im Browser gespeichert (localStorage) — kein echtes Passwort verwenden.",
+        errEmpty: "Bitte E-Mail und Passwort eingeben.", errName: "Bitte vollständigen Namen eingeben.",
+        errExists: "Diese E-Mail ist bereits registriert.", errInvalid: "E-Mail oder Passwort falsch.",
+        okLogin: "Willkommen! Angemeldet ✓", okRegister: "Konto erstellt & angemeldet ✓", okLogout: "Abgemeldet.",
+        profileName: "Name:", profileEmail: "E-Mail:", profileScore: "Letztes Ergebnis:", logout: "Abmelden"
+      },
+      ru: {
+        welcome: "Войдите или создайте аккаунт, чтобы открыть словарь, сценарии и тест.",
+        brandSub: "Транспорт и распределение углеводородов",
+        btnAccount: "Аккаунт", modalAccount: "Мой демо-аккаунт",
+        tabLogin: "Вход", tabRegister: "Регистрация", nameLabel: "Полное имя", emailLabel: "Эл. почта",
+        passLabel: "Пароль (демо)", submitLogin: "Войти на платформу", submitRegister: "Создать аккаунт и войти",
+        demoNote: "Локальный демо-режим: данные хранятся только в браузере (localStorage) — не вводите настоящий пароль.",
+        errEmpty: "Введите эл. почту и пароль.", errName: "Введите полное имя.",
+        errExists: "Эта почта уже зарегистрирована.", errInvalid: "Неверная почта или пароль.",
+        okLogin: "Добро пожаловать! ✓", okRegister: "Аккаунт создан ✓", okLogout: "Вы вышли.",
+        profileName: "Имя:", profileEmail: "Почта:", profileScore: "Последний результат:", logout: "Выйти"
+      },
+      zh: {
+        welcome: "请登录或创建账户，以进入平台浏览词典、现场情景及测验。",
+        brandSub: "油气储运与分配",
+        btnAccount: "账户", modalAccount: "我的演示账户",
+        tabLogin: "登录", tabRegister: "注册账户", nameLabel: "全名", emailLabel: "电子邮箱",
+        passLabel: "密码（演示）", submitLogin: "进入平台", submitRegister: "创建账户并进入",
+        demoNote: "本地演示模式：仅保存在浏览器 (localStorage) 中——请勿使用真实密码。",
+        errEmpty: "请输入邮箱和密码。", errName: "请输入全名。",
+        errExists: "该邮箱已注册。", errInvalid: "邮箱或密码错误。",
+        okLogin: "欢迎！登录成功 ✓", okRegister: "账户已创建并进入 ✓", okLogout: "已退出登录。",
+        profileName: "姓名：", profileEmail: "邮箱：", profileScore: "最近成绩：", logout: "退出登录"
+      }
+    };
+
+    const AUTH_USERS_KEY = "er_demo_users_v1";
+    const AUTH_SESSION_KEY = "er_demo_session_v1";
+    let authMode = "login";
+
+    function loadDemoUsers() {
+      try {
+        const raw = safeStorageGet(localStorage, AUTH_USERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) { return []; }
+    }
+    function saveDemoUsers(users) {
+      safeStorageSet(localStorage, AUTH_USERS_KEY, JSON.stringify(users));
+    }
+    function getDemoSession() {
+      try {
+        const raw = safeStorageGet(localStorage, AUTH_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+    function setDemoSession(session) {
+      if (session) safeStorageSet(localStorage, AUTH_SESSION_KEY, JSON.stringify(session));
+      else { try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {} }
+      syncAuthUI();
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const a = authStrings[currentLang] || authStrings.ar;
+      document.getElementById("authTabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("authTabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("authNameWrap").style.display = mode === "register" ? "flex" : "none";
+      document.getElementById("authSubmitBtn").textContent = mode === "register" ? a.submitRegister : a.submitLogin;
+      document.getElementById("authMsg").textContent = "";
+    }
+
+    function syncAuthUI() {
+      const a = authStrings[currentLang] || authStrings.ar;
+      const session = getDemoSession();
+      const gate = document.getElementById("authGate");
+      const lbl = document.getElementById("lblAuth");
+      const nameInput = document.getElementById("studentName");
+
+      document.getElementById("gateBrandSub").textContent = a.brandSub;
+      document.getElementById("gateWelcome").textContent = a.welcome;
+      document.getElementById("gateLangSelect").value = currentLang;
+      document.getElementById("authTabLogin").textContent = a.tabLogin;
+      document.getElementById("authTabRegister").textContent = a.tabRegister;
+      document.getElementById("lblAuthName").textContent = a.nameLabel;
+      document.getElementById("lblAuthEmail").textContent = a.emailLabel;
+      document.getElementById("lblAuthPass").textContent = a.passLabel;
+      document.getElementById("authDemoNote").textContent = a.demoNote;
+      document.getElementById("authModalTitle").textContent = a.modalAccount;
+      document.getElementById("lblProfileName").textContent = a.profileName;
+      document.getElementById("lblProfileEmail").textContent = a.profileEmail;
+      document.getElementById("lblProfileScore").textContent = a.profileScore;
+      document.getElementById("authLogoutBtn").textContent = a.logout;
+      document.getElementById("authSubmitBtn").textContent = authMode === "register" ? a.submitRegister : a.submitLogin;
+
+      if (session) {
+        gate.classList.add("hidden");
+        document.body.classList.remove("auth-locked");
+        if (lbl) lbl.textContent = session.name;
+        document.getElementById("profileNameVal").textContent = session.name;
+        document.getElementById("profileEmailVal").textContent = session.email;
+        const scoreRow = document.getElementById("profileQuizRow");
+        if (session.lastScore != null) {
+          scoreRow.style.display = "block";
+          document.getElementById("profileScoreVal").textContent = `${Number(session.lastScore).toFixed(1)}%${session.lastCertCode ? " • " + session.lastCertCode : ""}`;
+        } else {
+          scoreRow.style.display = "none";
+        }
+        if (nameInput && !nameInput.value.trim()) nameInput.value = session.name;
+      } else {
+        gate.classList.remove("hidden");
+        document.body.classList.add("auth-locked");
+        if (lbl) lbl.textContent = a.btnAccount;
+      }
+    }
+
+    document.getElementById("gateLangSelect").addEventListener("change", e => {
+      applySiteLanguage(e.target.value);
+    });
+    document.getElementById("authTabLogin").addEventListener("click", () => setAuthMode("login"));
+    document.getElementById("authTabRegister").addEventListener("click", () => setAuthMode("register"));
+
+    document.getElementById("btnAuthOpen").addEventListener("click", () => {
+      syncAuthUI();
+      document.getElementById("authProfileModal").classList.add("open");
+    });
+    document.getElementById("closeAuthProfileModal").addEventListener("click", () => {
+      document.getElementById("authProfileModal").classList.remove("open");
+    });
+    document.getElementById("authProfileModal").addEventListener("click", e => {
+      if (e.target.id === "authProfileModal") e.target.classList.remove("open");
+    });
+
+    document.getElementById("authForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const a = authStrings[currentLang] || authStrings.ar;
+      const msgEl = document.getElementById("authMsg");
+      const name = document.getElementById("authName").value.trim();
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("authPass").value;
+
+      if (!email || !pass) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = a.errEmpty;
+        return;
+      }
+
+      const users = loadDemoUsers();
+      if (authMode === "register") {
+        if (!name) {
+          msgEl.style.color = "var(--danger)";
+          msgEl.textContent = a.errName;
+          return;
+        }
+        if (users.some(u => u.email === email)) {
+          msgEl.style.color = "var(--danger)";
+          msgEl.textContent = a.errExists;
+          return;
+        }
+        users.push({ name, email, pass, lastScore: null, lastCertCode: "" });
+        saveDemoUsers(users);
+        setDemoSession({ name, email, lastScore: null, lastCertCode: "" });
+        document.getElementById("studentName").value = name;
+        showToast(a.okRegister);
+      } else {
+        const found = users.find(u => u.email === email && u.pass === pass);
+        if (!found) {
+          msgEl.style.color = "var(--danger)";
+          msgEl.textContent = a.errInvalid;
+          return;
+        }
+        setDemoSession({ name: found.name, email: found.email, lastScore: found.lastScore ?? null, lastCertCode: found.lastCertCode || "" });
+        document.getElementById("studentName").value = found.name;
+        showToast(a.okLogin);
+      }
+      e.target.reset();
+      msgEl.textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("authLogoutBtn").addEventListener("click", () => {
+      const a = authStrings[currentLang] || authStrings.ar;
+      document.getElementById("authProfileModal").classList.remove("open");
+      setDemoSession(null);
+      showToast(a.okLogout);
+    });
+
+    // Save quiz result to active account automatically
+    const _origGradeQuiz = gradeQuiz;
+    gradeQuiz = function(opts) {
+      _origGradeQuiz(opts);
+      const session = getDemoSession();
+      if (!session) return;
+      const questions = getQuiz();
+      let sc = 0;
+      questions.forEach((item, idx) => {
+        const picked = document.querySelector(`input[name="q${idx + 1}"]:checked`);
+        if (picked && Number(picked.value) === item.ans) sc++;
+      });
+      const pct = (sc / questions.length) * 100;
+      session.lastScore = pct;
+      if (pct > 80 && certCode) session.lastCertCode = certCode;
+      setDemoSession(session);
+      const users = loadDemoUsers();
+      const idx = users.findIndex(u => u.email === session.email);
+      if (idx !== -1) {
+        users[idx].lastScore = pct;
+        if (pct > 80 && certCode) users[idx].lastCertCode = certCode;
+        saveDemoUsers(users);
+      }
+    };
+
+    const _origApplySiteLanguage = applySiteLanguage;
+    applySiteLanguage = function(lang) {
+      _origApplySiteLanguage(lang);
+      syncAuthUI();
+    };
+
+    syncAuthUI();
+  </script>
+</body>
+</html>
